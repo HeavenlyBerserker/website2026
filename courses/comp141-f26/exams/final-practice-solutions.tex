@@ -1,0 +1,1340 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{COMP 141 Final Practice solutions}
+\rhead{Fall 2026}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=none,
+    aboveskip=2pt,
+    belowskip=2pt,
+    backgroundcolor=\color{black!4}
+}
+
+\begin{document}
+
+\begin{center}
+{\Large COMP 141 Final Practice}\\[4pt]
+{\large Solutions and explanations}\\[2pt]
+Fall 2026
+\end{center}
+
+\noindent
+Read the explanation before you look only at the final output or the finished function. The comments in the code say what each line is doing and why it is there.
+
+\section*{1. Length of a List}
+
+\begin{lstlisting}
+lst1 = [1, 3, 5, 7, 9, 11]
+\end{lstlisting}
+
+\textbf{What \texttt{len} counts.}
+\texttt{len(lst1)} counts how many entries the list holds, not the largest index and not the largest value. The six values sit at indexes \(0, 1, 2, 3, 4, 5\). Counting those entries gives 6.
+
+\textbf{Answer.} \textbf{a.} 6
+
+\section*{2. Index of the Maximum}
+
+Same list: \texttt{[1, 3, 5, 7, 9, 11]}.
+
+\textbf{How indexes work.}
+Indexes start at 0. The largest value is 11. That value is the last entry, so its index is 5, not 6. Index 6 would be past the end of a six-element list and would raise an error if you tried to read it.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+index & value \\
+\hline
+0 & 1 \\
+1 & 3 \\
+2 & 5 \\
+3 & 7 \\
+4 & 9 \\
+5 & 11 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Answer.} \textbf{c.} 5
+
+\section*{3. \texttt{remove} by Value}
+
+\begin{lstlisting}
+lst1 = [1, 3, 5, 7, 9, 11]
+lst1.remove(3)
+\end{lstlisting}
+
+\textbf{What \texttt{remove} does.}
+\texttt{remove(3)} deletes the first occurrence of the \emph{value} 3. It is not ``delete whatever is at index 3.'' After 3 is gone, the later values slide left to close the gap.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+before & after \\
+\hline
+\texttt{[1, 3, 5, 7, 9, 11]} & \texttt{[1, 5, 7, 9, 11]} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Answer.} \textbf{b.} \texttt{[1, 5, 7, 9, 11]}
+
+\section*{4. \texttt{insert} at an Index}
+
+\begin{lstlisting}
+lst1 = [1, 3, 5, 7, 9, 11]
+lst1.insert(2, 4)
+\end{lstlisting}
+
+\textbf{What \texttt{insert} does.}
+\texttt{insert(2, 4)} puts the value 4 at index 2. Everything that used to sit at index 2 or later shifts one place to the right. The old value at index 2 was 5; after the insert, 5 sits at index 3.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+index & before & after \\
+\hline
+0 & 1 & 1 \\
+1 & 3 & 3 \\
+2 & 5 & 4 \\
+3 & 7 & 5 \\
+4 & 9 & 7 \\
+5 & 11 & 9 \\
+6 & --- & 11 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Answer.} \textbf{c.} \texttt{[1, 3, 4, 5, 7, 9, 11]}
+
+\section*{5. Legal Index, One Print}
+
+\begin{lstlisting}
+nums = 6 * [0]
+x = nums[5]
+print("Done")
+\end{lstlisting}
+
+\textbf{What the code is doing.}
+\texttt{6 * [0]} builds a list of six zeros: indexes \(0\) through \(5\). Reading \texttt{nums[5]} is legal; it is the last slot, and that assignment stores 0 into \texttt{x}. Nothing prints the list and nothing prints \texttt{x}. The only \texttt{print} is the string \texttt{"Done"}.
+
+\textbf{Answer.} \textbf{c.} \texttt{Done}
+
+\section*{6. Aliasing Two Names}
+
+\begin{lstlisting}
+list1 = [1, 3]
+list2 = list1
+list1[0] = 4
+print(list2)
+\end{lstlisting}
+
+\textbf{What assignment does with lists.}
+\texttt{list2 = list1} does \emph{not} copy the list. Both names point at the same list object. Changing \texttt{list1[0]} therefore changes the shared object, so \texttt{list2} sees the change as well.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+step & shared list \\
+\hline
+after \texttt{list1 = [1, 3]} & \texttt{[1, 3]} \\
+after \texttt{list2 = list1} & still one list, two names \\
+after \texttt{list1[0] = 4} & \texttt{[4, 3]} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.} \texttt{[4, 3]}
+
+\textbf{Answer.} \textbf{b.}
+
+\section*{7. Shift Left Inside a List}
+
+\begin{lstlisting}
+myList = [1, 2, 3, 4, 5, 6]
+for i in range(0, len(myList) - 1):
+    myList[i] = myList[i + 1]
+print(myList)
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+\texttt{len(myList)} is 6, so \texttt{range(0, 5)} makes \texttt{i} run through \(0, 1, 2, 3, 4\). Each step copies the value from index \(i+1\) into index \(i\). Index 5 is never written, so it keeps its original value 6.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\texttt{i} & assignment & list after that step \\
+\hline
+0 & \texttt{myList[0] = myList[1]} \(\rightarrow\) 2 & \texttt{[2, 2, 3, 4, 5, 6]} \\
+1 & \texttt{myList[1] = myList[2]} \(\rightarrow\) 3 & \texttt{[2, 3, 3, 4, 5, 6]} \\
+2 & \texttt{myList[2] = myList[3]} \(\rightarrow\) 4 & \texttt{[2, 3, 4, 4, 5, 6]} \\
+3 & \texttt{myList[3] = myList[4]} \(\rightarrow\) 5 & \texttt{[2, 3, 4, 5, 5, 6]} \\
+4 & \texttt{myList[4] = myList[5]} \(\rightarrow\) 6 & \texttt{[2, 3, 4, 5, 6, 6]} \\
+\hline
+\end{tabular}
+\end{center}
+
+The old first value, 1, is overwritten and disappears. The last value is duplicated.
+
+\textbf{Output.} \texttt{[2, 3, 4, 5, 6, 6]}
+
+\textbf{Answer.} \textbf{c.}
+
+\section*{8. Lengths of Jagged Rows}
+
+\begin{lstlisting}
+x = [[1, 2], [3, 4, 5], [5, 6, 5, 9]]
+\end{lstlisting}
+
+\textbf{What \texttt{len} means on a 2-D list.}
+\texttt{len(x[0])} is the length of the first \emph{row}, not the number of rows. The three rows have different lengths: 2, then 3, then 4.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+expression & value \\
+\hline
+\texttt{len(x[0])} & 2 \\
+\texttt{len(x[1])} & 3 \\
+\texttt{len(x[2])} & 4 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Answer.} \textbf{b.} 2, 3, and 4
+
+\section*{9. Print One Column}
+
+\begin{lstlisting}
+matrix = [[1, 2, 3, 4],
+          [4, 5, 6, 7],
+          [8, 9, 10, 11],
+          [12, 13, 14, 15]]
+
+for i in range(0, len(matrix)):
+    print(matrix[i][1], end=" ")
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+\texttt{len(matrix)} is 4, so \texttt{i} runs through \(0, 1, 2, 3\). For each row, the code prints column 1 (the second entry), and \texttt{end=" "} keeps those values on one line.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\texttt{i} & \texttt{matrix[i]} & \texttt{matrix[i][1]} \\
+\hline
+0 & \texttt{[1, 2, 3, 4]} & 2 \\
+1 & \texttt{[4, 5, 6, 7]} & 5 \\
+2 & \texttt{[8, 9, 10, 11]} & 9 \\
+3 & \texttt{[12, 13, 14, 15]} & 13 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.} \texttt{2 5 9 13}
+
+\textbf{Answer.} \textbf{d.}
+
+\section*{10. String Concatenation}
+
+\begin{lstlisting}
+string1 = "Hello"
+string1 += " world"
+\end{lstlisting}
+
+\textbf{What \texttt{+=} does on strings.}
+Strings are immutable. \texttt{string1 += " world"} builds a new string by joining \texttt{"Hello"} and \texttt{" world"}, then stores that new string under the name \texttt{string1}. There is a space at the start of the second piece, so the result contains a space between the words.
+
+\textbf{Final value.} \texttt{Hello world}
+
+\section*{11. Change One List Entry}
+
+\begin{lstlisting}
+list1 = [2, 4, 6, 8, 10]
+list1[3] = 1
+\end{lstlisting}
+
+\textbf{What the assignment does.}
+Index 3 is the fourth entry (indexes start at 0). That entry was 8; after the assignment it is 1. The other entries are unchanged.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+index & before & after \\
+\hline
+0 & 2 & 2 \\
+1 & 4 & 4 \\
+2 & 6 & 6 \\
+3 & 8 & 1 \\
+4 & 10 & 10 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Final value.} \texttt{[2, 4, 6, 1, 10]}
+
+\section*{12. Find the Largest Entry}
+
+\begin{lstlisting}
+values = [[3, 4, 5, 1], [33, 6, 1, 2]]
+
+v = values[0][0]
+r = 0
+c = 0
+for row in range(0, len(values)):
+    for column in range(0, len(values[row])):
+        if v < values[row][column]:
+            v = values[row][column]
+            r = row
+            c = column
+
+print(v, r, c)
+\end{lstlisting}
+
+\textbf{What the nested loops are doing.}
+\texttt{v}, \texttt{r}, and \texttt{c} remember the largest value seen so far and where it lives. They start at the top-left entry, 3 at row 0 column 0. Every later entry is compared with \texttt{v}. Whenever a strictly larger value appears, all three variables update.
+
+\begin{center}
+\begin{tabular}{llll}
+\hline
+row, col & entry & larger than \texttt{v}? & \texttt{v}, \texttt{r}, \texttt{c} after \\
+\hline
+0, 0 & 3 & start & 3, 0, 0 \\
+0, 1 & 4 & yes & 4, 0, 1 \\
+0, 2 & 5 & yes & 5, 0, 2 \\
+0, 3 & 1 & no & 5, 0, 2 \\
+1, 0 & 33 & yes & 33, 1, 0 \\
+1, 1 & 6 & no & 33, 1, 0 \\
+1, 2 & 1 & no & 33, 1, 0 \\
+1, 3 & 2 & no & 33, 1, 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.} \texttt{33 1 0}
+
+\section*{13. One Cell in a Matrix}
+
+\begin{lstlisting}
+m = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]]
+print(m[2][1])
+\end{lstlisting}
+
+\textbf{How to read the indexes.}
+\texttt{m[2]} is the third row, because indexes start at 0: that row is \texttt{[7, 8, 9]}. Then \texttt{m[2][1]} is index 1 of that row, which is 8.
+
+\textbf{Output.} \texttt{8}
+
+\section*{14. Printing Indexes, Not Entries}
+
+\begin{lstlisting}
+m = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]]
+for x in range(len(m)):
+    print(x, end=" ")
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+\texttt{len(m)} is 4 because there are four rows. \texttt{range(4)} produces \(0, 1, 2, 3\). The loop variable \texttt{x} is those integers; the code never looks up \texttt{m[x]}, so the matrix values are not printed.
+
+\textbf{Output.} \texttt{0 1 2 3}
+
+\section*{15. Remove Odd Numbers}
+
+Write \texttt{remove\_odds(L)} that returns a list with the odd numbers removed.
+Example: \texttt{remove\_odds([1, 2, 3, 4, 5, 6])} returns \texttt{[2, 4, 6]}.
+
+\textbf{How to build it.}
+Walk every entry. Keep a value only when it is even. The even test is \texttt{n \% 2 == 0}: the remainder after dividing by 2 is 0. Building a new list leaves the caller's original list alone unless the caller chooses to overwrite it.
+
+\begin{lstlisting}
+def remove_odds(L):
+    newL = []                      # collect the even values here
+    for i in range(len(L)):        # visit every index
+        if L[i] % 2 == 0:          # even means remainder 0
+            newL.append(L[i])      # keep this value
+    return newL                    # hand the filtered list back
+\end{lstlisting}
+
+Walk through \texttt{[1, 2, 3, 4, 5, 6]}: 1 is odd (skip), 2 is even (keep), 3 skip, 4 keep, 5 skip, 6 keep. The returned list is \texttt{[2, 4, 6]}.
+
+\section*{16. Paired Sums}
+
+Write \texttt{paired\_sums(L)} that returns the sums of consecutive pairs.
+Example: \texttt{paired\_sums([2, 3, 5, 1, 6])} returns \texttt{[5, 8, 6, 7]}.
+
+\textbf{How to build it.}
+Each output entry pairs position \(i-1\) with position \(i\). There are \(\texttt{len(L)}-1\) such pairs, so start the loop at 1 and stop before \texttt{len(L)}.
+
+\begin{lstlisting}
+def paired_sums(L):
+    newL = []                      # one sum per consecutive pair
+    for i in range(1, len(L)):     # i is the right-hand index of the pair
+        newL.append(L[i - 1] + L[i])  # add the two neighbors
+    return newL
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\texttt{i} & pair & sum \\
+\hline
+1 & \(2 + 3\) & 5 \\
+2 & \(3 + 5\) & 8 \\
+3 & \(5 + 1\) & 6 \\
+4 & \(1 + 6\) & 7 \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{17. Count Digits 0 Through 9}
+
+Write \texttt{count\_nums(lst)} that returns how many times each digit 0--9 appears.
+Example: \texttt{count\_nums([4, 3, 6, 2, 7, 9, 2, 9, 0, 0, 2, 6, 6])} returns
+\texttt{[2, 0, 3, 1, 1, 0, 3, 1, 0, 2]}.
+
+\textbf{How to build it.}
+\texttt{counts[k]} stores how many times the value \(k\) has been seen. Start with ten zeros. For each number \texttt{n} in the input, add one to \texttt{counts[n]}. Using the number itself as an index is the point of the hint.
+
+\begin{lstlisting}
+def count_nums(lst):
+    counts = [0] * 10              # one counter for each digit 0..9
+    for pos in range(len(lst)):
+        counts[lst[pos]] += 1      # the value is also the index to bump
+    return counts
+\end{lstlisting}
+
+In the sample, the digit 2 appears three times, so \texttt{counts[2]} ends at 3. The digit 1 never appears, so \texttt{counts[1]} stays 0.
+
+\section*{18. Column With the Maximum Sum}
+
+Write \texttt{max\_sum\_column(table)} that returns the index and sum of the column with the largest sum.
+Example: \texttt{max\_sum\_column([[5, 2, 8, 4], [-9, 0, 4, 1], [5, 6, 4, 8]])} returns \texttt{2, 16}.
+
+\textbf{How to build it.}
+For each column index, add every row's entry in that column. Remember the best sum and its column. Start the ``best so far'' as \texttt{None} (or as the sum of column 0) so a column of negatives can still win; do not assume the best sum is at least 0.
+
+\begin{lstlisting}
+def max_sum_column(table):
+    max_sum = None                 # no column scored yet
+    max_col = 0
+    for col in range(len(table[0])):   # one pass per column
+        total = 0
+        for row in range(len(table)):  # add this column down the rows
+            total += table[row][col]
+        if max_sum is None or total > max_sum:
+            max_sum = total
+            max_col = col
+    return max_col, max_sum
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+column & entries & sum \\
+\hline
+0 & \(5 + (-9) + 5\) & 1 \\
+1 & \(2 + 0 + 6\) & 8 \\
+2 & \(8 + 4 + 4\) & 16 \\
+3 & \(4 + 1 + 8\) & 13 \\
+\hline
+\end{tabular}
+\end{center}
+
+Column 2 wins with 16, so the function returns \texttt{2, 16}.
+
+\section*{19. Largest in Each Row}
+
+Write \texttt{print\_largest\_in\_row(table)} that prints the largest number in each row, one per line. Do not call \texttt{max}.
+Example for \texttt{[[5, 2, 8, 4], [-9, 10, 4, 1], [5, 6, 4, 7]]}:
+
+\begin{lstlisting}
+8
+10
+7
+\end{lstlisting}
+
+\textbf{How to build it.}
+For each row, start \texttt{largest} at the first entry of that row. Starting at 0 would be wrong for an all-negative row. Then walk the rest of the row and keep the bigger value. Print once per row.
+
+\begin{lstlisting}
+def print_largest_in_row(table):
+    for row in range(len(table)):
+        largest = table[row][0]    # first entry of this row is the starter
+        for col in range(1, len(table[row])):
+            if table[row][col] > largest:
+                largest = table[row][col]
+        print(largest)             # one winner per row
+\end{lstlisting}
+
+Row 0: compare 5, 2, 8, 4 \(\rightarrow\) 8. Row 1: \(-9\), 10, 4, 1 \(\rightarrow\) 10. Row 2: 5, 6, 4, 7 \(\rightarrow\) 7.
+
+\section*{20. \texttt{continue} and \texttt{break}}
+
+\begin{lstlisting}
+total = 0
+for n in [3, 1, 4, 1, 5, 9, 2]:
+    if n == 1:
+        continue
+    if n > 5:
+        break
+    total += n
+print(total)
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+\texttt{continue} jumps to the next value when \texttt{n} is 1, so those ones never reach \texttt{total += n}. \texttt{break} stops the whole loop when \texttt{n} is greater than 5. The value 2 after 9 is never visited.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\texttt{n} & action & \texttt{total} after \\
+\hline
+3 & add & 3 \\
+1 & \texttt{continue}, skip & 3 \\
+4 & add & 7 \\
+1 & \texttt{continue}, skip & 7 \\
+5 & add & 12 \\
+9 & \texttt{break}, stop & 12 \\
+2 & never reached & 12 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.} \texttt{12}
+
+\section*{21. Characters Two Apart}
+
+\begin{lstlisting}
+s = "abacabad"
+count = 0
+for i in range(len(s) - 2):
+    if s[i] == s[i + 2]:
+        count += 1
+print(count)
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+\texttt{len(s)} is 8, so \texttt{range(6)} makes \texttt{i} run through \(0\) to \(5\). Each step compares the character at \texttt{i} with the character two places later.
+
+\begin{center}
+\begin{tabular}{llll}
+\hline
+\texttt{i} & \texttt{s[i]} & \texttt{s[i+2]} & match? \\
+\hline
+0 & a & a & yes \\
+1 & b & c & no \\
+2 & a & a & yes \\
+3 & c & b & no \\
+4 & a & a & yes \\
+5 & b & d & no \\
+\hline
+\end{tabular}
+\end{center}
+
+Three matches, so \texttt{count} ends at 3.
+
+\textbf{Output.} \texttt{3}
+
+\section*{22. Mutable List vs Immutable Integer}
+
+\begin{lstlisting}
+def bump(L, n):
+    L.append(n)
+    n = n + 10
+    return n
+
+nums = [1, 2]
+k = 5
+r = bump(nums, k)
+print(nums)
+print(k)
+print(r)
+\end{lstlisting}
+
+\textbf{What happens to each argument.}
+Lists are mutable and passed by object reference, so \texttt{L.append(n)} changes the caller's \texttt{nums}. Integers are not shared that way: \texttt{n = n + 10} only rebinds the local name \texttt{n}. The caller's \texttt{k} stays 5. The function returns the new local value 15.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+name & after the call \\
+\hline
+\texttt{nums} & \texttt{[1, 2, 5]} because append changed the shared list \\
+\texttt{k} & 5, unchanged \\
+\texttt{r} & 15, the returned value \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.}
+
+\begin{lstlisting}
+[1, 2, 5]
+5
+15
+\end{lstlisting}
+
+\section*{23. Zigzag Row Printing}
+
+\begin{lstlisting}
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+for r in range(len(grid)):
+    if r % 2 == 0:
+        for c in range(len(grid[r])):
+            print(grid[r][c], end=" ")
+    else:
+        for c in range(len(grid[r]) - 1, -1, -1):
+            print(grid[r][c], end=" ")
+print()
+\end{lstlisting}
+
+\textbf{What the loops are doing.}
+Even-numbered rows print left to right. Odd-numbered rows print right to left, because \texttt{range(len-1, -1, -1)} counts downward to 0.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\texttt{r} & even or odd & printed cells \\
+\hline
+0 & even & 1, 2, 3 \\
+1 & odd & 6, 5, 4 \\
+2 & even & 7, 8, 9 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.}
+
+\begin{lstlisting}
+1 2 3 6 5 4 7 8 9
+\end{lstlisting}
+
+\section*{24. Reverse With Extra Marks}
+
+\begin{lstlisting}
+s = "comp"
+out = ""
+for i in range(len(s) - 1, -1, -1):
+    out += s[i]
+    if i % 2 == 0:
+        out += "!"
+print(out)
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+Indexes run \(3, 2, 1, 0\), so characters are collected as \texttt{p}, then \texttt{m}, then \texttt{o}, then \texttt{c}. After each character whose index is even, a \texttt{!} is appended. The test uses the original index \texttt{i}, not the position in \texttt{out}.
+
+\begin{center}
+\begin{tabular}{llll}
+\hline
+\texttt{i} & char & even index? & \texttt{out} after \\
+\hline
+3 & p & no & \texttt{p} \\
+2 & m & yes & \texttt{pm!} \\
+1 & o & no & \texttt{pm!o} \\
+0 & c & yes & \texttt{pm!oc!} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.} \texttt{pm!oc!}
+
+\section*{25. Two Separate Condition Chains}
+
+\begin{lstlisting}
+def check(a, b):
+    if a < b:
+        print("lo")
+    elif a == b:
+        print("eq")
+    if a + b > 10:
+        print("big")
+    else:
+        print("small")
+
+check(3, 8)
+check(6, 6)
+check(9, 1)
+\end{lstlisting}
+
+\textbf{What the conditions are doing.}
+The second \texttt{if}/\texttt{else} is independent of the first chain, so it always runs. The first chain can print \texttt{lo} or \texttt{eq}, or print nothing when \(a > b\).
+
+\begin{itemize}[itemsep=0.2em]
+\item \texttt{check(3, 8)}: \(3 < 8\), so \texttt{lo}. Then \(3+8 > 10\), so \texttt{big}.
+\item \texttt{check(6, 6)}: equal, so \texttt{eq}. Then \(6+6 > 10\), so \texttt{big}.
+\item \texttt{check(9, 1)}: neither \texttt{lo} nor \texttt{eq}. Then \(9+1\) is not greater than 10, so \texttt{small}.
+\end{itemize}
+
+\textbf{Output.}
+
+\begin{lstlisting}
+lo
+big
+eq
+big
+small
+\end{lstlisting}
+
+\section*{26. Collatz Trace}
+
+\begin{lstlisting}
+x = 7
+while x != 1:
+    print(x)
+    if x % 2 == 0:
+        x = x // 2
+    else:
+        x = 3 * x + 1
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+This is the Collatz rule: print the current value, then replace an even \(x\) with \(x//2\) and an odd \(x\) with \(3x+1\). The condition is checked at the start of each pass, so when \(x\) finally becomes 1 the loop stops before printing 1.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+printed & even or odd & next \texttt{x} \\
+\hline
+7 & odd & \(3\cdot 7 + 1 = 22\) \\
+22 & even & \(22 // 2 = 11\) \\
+11 & odd & 34 \\
+34 & even & 17 \\
+17 & odd & 52 \\
+52 & even & 26 \\
+26 & even & 13 \\
+13 & odd & 40 \\
+40 & even & 20 \\
+20 & even & 10 \\
+10 & even & 5 \\
+5 & odd & 16 \\
+16 & even & 8 \\
+8 & even & 4 \\
+4 & even & 2 \\
+2 & even & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+After setting \texttt{x} to 1, the next check finds \(1 \neq 1\) false and stops.
+
+\textbf{Output.}
+
+\begin{lstlisting}
+7
+22
+11
+34
+17
+52
+26
+13
+40
+20
+10
+5
+16
+8
+4
+2
+\end{lstlisting}
+
+\section*{27. Shallow Copy of a 2-D List}
+
+\begin{lstlisting}
+a = [[1, 2], [3, 4]]
+b = a[:]
+b[0][0] = 9
+b.append([5, 6])
+print(a)
+print(b)
+\end{lstlisting}
+
+\textbf{What a slice copy does.}
+\texttt{b = a[:]} makes a shallow copy: a new outer list, but the same inner row objects. Changing \texttt{b[0][0]} changes the shared first row, so \texttt{a} sees that 9 as well. \texttt{b.append([5, 6])} only grows the outer list \texttt{b}; \texttt{a}'s outer list still has two rows.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+after & effect \\
+\hline
+\texttt{b = a[:]} & new outer list; same two row objects \\
+\texttt{b[0][0] = 9} & shared first row becomes \texttt{[9, 2]} \\
+\texttt{b.append([5, 6])} & only \texttt{b} gets a third row \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.}
+
+\begin{lstlisting}
+[[9, 2], [3, 4]]
+[[9, 2], [3, 4], [5, 6]]
+\end{lstlisting}
+
+\section*{28. Neighbor-Swap Sort}
+
+\begin{lstlisting}
+def scramble(L):
+    i = 0
+    while i < len(L) - 1:
+        if L[i] > L[i + 1]:
+            temp = L[i]
+            L[i] = L[i + 1]
+            L[i + 1] = temp
+            if i > 0:
+                i -= 1
+            else:
+                i += 1
+        else:
+            i += 1
+    return L
+
+print(scramble([3, 1, 4, 2]))
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+Whenever two neighbors are out of order, they swap. After a swap that is not at the front, the index steps back so a value can keep bubbling left. When neighbors are already in order, the index moves forward. That process sorts the list.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\texttt{i} & list & action \\
+\hline
+0 & \texttt{[3, 1, 4, 2]} & \(3 > 1\), swap \(\rightarrow\) \texttt{[1, 3, 4, 2]}, then \(i += 1\) \\
+1 & \texttt{[1, 3, 4, 2]} & \(3 < 4\), move forward \\
+2 & \texttt{[1, 3, 4, 2]} & \(4 > 2\), swap \(\rightarrow\) \texttt{[1, 3, 2, 4]}, then \(i -= 1\) \\
+1 & \texttt{[1, 3, 2, 4]} & \(3 > 2\), swap \(\rightarrow\) \texttt{[1, 2, 3, 4]}, then \(i -= 1\) \\
+0 & \texttt{[1, 2, 3, 4]} & \(1 < 2\), move forward \\
+1 & \texttt{[1, 2, 3, 4]} & \(2 < 3\), move forward \\
+2 & \texttt{[1, 2, 3, 4]} & \(3 < 4\), move forward; loop ends \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Output.} \texttt{[1, 2, 3, 4]}
+
+\section*{29. Scores, Best Line, and Ties}
+
+\begin{lstlisting}
+rows = ["12 7", "3 9", "4 4", "8 1"]
+best = -1
+label = ""
+prev = -1
+streak = 0
+for line in rows:
+    left, right = line.split()
+    left = int(left)
+    right = int(right)
+    score = left + right
+    if score > best:
+        best = score
+        label = line
+    if left == right:
+        streak += 1
+    if prev >= 0 and left + right == prev:
+        print("match", prev)
+    prev = left + right
+print("best", label)
+print("ties", streak)
+\end{lstlisting}
+
+\textbf{What the loop is doing.}
+Each line contributes a score equal to the sum of its two integers. The code remembers the largest score and that line's original text. It also counts how many lines have equal halves. Separately, it prints \texttt{match} when two consecutive scores are equal.
+
+\begin{center}
+\begin{tabular}{lllll}
+\hline
+line & score & new best? & equal halves? & consecutive equal scores? \\
+\hline
+\texttt{12 7} & 19 & yes & no & no previous \\
+\texttt{3 9} & 12 & no & no & \(12 \neq 19\) \\
+\texttt{4 4} & 8 & no & yes & \(8 \neq 12\) \\
+\texttt{8 1} & 9 & no & no & \(9 \neq 8\) \\
+\hline
+\end{tabular}
+\end{center}
+
+No consecutive scores match, so \texttt{match} never prints. The best line is \texttt{"12 7"}. Equal halves occur once.
+
+\textbf{Output.}
+
+\begin{lstlisting}
+best 12 7
+ties 1
+\end{lstlisting}
+
+\section*{30. Sum of Even Indexes}
+
+Write \texttt{every\_other\_sum(L)} that returns the sum of elements at even indexes.
+Example: \texttt{every\_other\_sum([4, 1, 5, 2, 8])} returns \(4+5+8=17\).
+
+\textbf{How to build it.}
+Step through the list by twos so only even indexes are visited. \texttt{range(0, len(L), 2)} produces \(0, 2, 4, \ldots\).
+
+\begin{lstlisting}
+def every_other_sum(L):
+    total = 0
+    for i in range(0, len(L), 2):  # 0, 2, 4, ...
+        total += L[i]
+    return total
+\end{lstlisting}
+
+For \texttt{[4, 1, 5, 2, 8]} the even indexes hold 4, 5, and 8. The sum is 17.
+
+\section*{31. Ends With a Lowercase Vowel}
+
+Write \texttt{ends\_with\_vowel(s)} that returns \texttt{True} only when \texttt{s} is nonempty and its last character is one of \texttt{a}, \texttt{e}, \texttt{i}, \texttt{o}, \texttt{u}.
+
+\textbf{How to build it.}
+An empty string has no last character, so return \texttt{False} immediately. Otherwise check whether that last character appears in the vowel string. The problem asks for lowercase only, so \texttt{"A"} does not count.
+
+\begin{lstlisting}
+def ends_with_vowel(s):
+    if len(s) == 0:                # nothing to check
+        return False
+    return s[len(s) - 1] in "aeiou"  # last character only
+\end{lstlisting}
+
+Examples: \texttt{"data"} ends with \texttt{a} \(\rightarrow\) \texttt{True}. \texttt{"list"} ends with \texttt{t} \(\rightarrow\) \texttt{False}. \texttt{""} \(\rightarrow\) \texttt{False}.
+
+\section*{32. Unique Values in Order}
+
+Write \texttt{unique\_in\_order(L)} that keeps the first occurrence of each value.
+Example: \texttt{unique\_in\_order([3, 1, 3, 2, 1, 4])} returns \texttt{[3, 1, 2, 4]}.
+
+\textbf{How to build it.}
+Build a result list. Append a value only when it is not already present. That keeps the first occurrence and preserves order.
+
+\begin{lstlisting}
+def unique_in_order(L):
+    result = []
+    for item in L:
+        if item not in result:     # first time seeing this value
+            result.append(item)
+    return result
+\end{lstlisting}
+
+Walk through the sample: 3 is new, 1 is new, 3 is already there (skip), 2 is new, 1 skip, 4 is new.
+
+\section*{33. Interleave Two Strings}
+
+Write \texttt{interleave(a, b)} that alternates characters from \texttt{a} and \texttt{b}, starting with \texttt{a}. Extra characters from the longer string go at the end.
+Example: \texttt{interleave("abc", "XY")} returns \texttt{"aXbYc"}.
+
+\textbf{How to build it.}
+Walk as far as the shorter string, adding one character from each. Then concatenate whatever is left of the longer string. One of \texttt{a[n:]} or \texttt{b[n:]} will be empty.
+
+\begin{lstlisting}
+def interleave(a, b):
+    result = ""
+    n = len(a)
+    if len(b) < n:
+        n = len(b)                 # stop the paired loop at the shorter length
+    for i in range(n):
+        result += a[i] + b[i]      # one from a, then one from b
+    result += a[n:] + b[n:]        # leftover from whichever string is longer
+    return result
+\end{lstlisting}
+
+For \texttt{"abc"} and \texttt{"XY"}: pairs give \texttt{aX} then \texttt{bY}, then leftover \texttt{c}.
+
+\section*{34. Extract a Column}
+
+Write \texttt{column(table, j)} that returns column \texttt{j} of a rectangular 2-D list.
+Example: \texttt{column([[1, 2, 3], [4, 5, 6]], 1)} returns \texttt{[2, 5]}.
+
+\textbf{How to build it.}
+For each row, take the entry in column \texttt{j} and append it to a new list.
+
+\begin{lstlisting}
+def column(table, j):
+    result = []
+    for row in range(len(table)):
+        result.append(table[row][j])  # fixed column, every row
+    return result
+\end{lstlisting}
+
+Row 0 contributes 2; row 1 contributes 5.
+
+\section*{35. Running Totals}
+
+Write \texttt{running\_totals(L)} that returns partial sums.
+Example: \texttt{running\_totals([2, 3, 5])} returns \texttt{[2, 5, 10]}.
+
+\textbf{How to build it.}
+Keep a running sum. After adding each new value, append the current sum to the result.
+
+\begin{lstlisting}
+def running_totals(L):
+    result = []
+    total = 0
+    for n in L:
+        total += n                 # fold this value into the running sum
+        result.append(total)       # store the sum so far
+    return result
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\texttt{n} & \texttt{total} & result so far \\
+\hline
+2 & 2 & \texttt{[2]} \\
+3 & 5 & \texttt{[2, 5]} \\
+5 & 10 & \texttt{[2, 5, 10]} \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{36. Word Lengths From a File}
+
+Write \texttt{word\_lengths(filename)} that reads one word per line and returns a list of those word lengths.
+
+\textbf{How to build it.}
+Open the file, strip each line (to drop the newline), and record \texttt{len(word)}. Close the file when finished.
+
+\begin{lstlisting}
+def word_lengths(filename):
+    lengths = []
+    file = open(filename, "r")     # read mode
+    for line in file:
+        word = line.strip()        # remove newline / surrounding spaces
+        lengths.append(len(word))
+    file.close()
+    return lengths
+\end{lstlisting}
+
+If a file contains \texttt{cat}, \texttt{horse}, and \texttt{a} on three lines, the returned list is \texttt{[3, 5, 1]}.
+
+\section*{37. Write One CSV Row}
+
+Write \texttt{write\_csv\_row(filename, L)} that writes the values of \texttt{L} as one comma-separated line with no spaces, then a newline.
+Example: \texttt{write\_csv\_row("out.txt", [5, 2, 8])} creates a file containing \texttt{5,2,8} and a newline.
+
+\textbf{How to build it.}
+Open with \texttt{"w"} so the file is created or replaced. Build one string with commas between values, converting each entry with \texttt{str}. Write the line plus \texttt{"\textbackslash n"}.
+
+\begin{lstlisting}
+def write_csv_row(filename, L):
+    file = open(filename, "w")     # create or overwrite
+    line = str(L[0])               # first value, no leading comma
+    for i in range(1, len(L)):
+        line = line + "," + str(L[i])  # commas between, no spaces
+    file.write(line + "\n")
+    file.close()
+\end{lstlisting}
+
+\section*{38. Peak Indexes}
+
+Write \texttt{peak\_indexes(L)} that returns indexes where a value is strictly greater than both neighbors.
+Example: \texttt{peak\_indexes([1, 3, 2, 5, 4, 0, 6, 5])} returns \texttt{[1, 3, 6]}.
+
+\textbf{How to build it.}
+A peak cannot be the first or last index, because those lack two neighbors. Check each interior index against both sides.
+
+\begin{lstlisting}
+def peak_indexes(L):
+    result = []
+    for i in range(1, len(L) - 1):  # skip ends
+        if L[i] > L[i - 1] and L[i] > L[i + 1]:
+            result.append(i)
+    return result
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{llll}
+\hline
+\texttt{i} & neighbors & peak? \\
+\hline
+1 & \(3 > 1\) and \(3 > 2\) & yes \\
+2 & \(2 > 3\)? no & no \\
+3 & \(5 > 2\) and \(5 > 4\) & yes \\
+4 & \(4 > 5\)? no & no \\
+5 & \(0 > 4\)? no & no \\
+6 & \(6 > 0\) and \(6 > 5\) & yes \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{39. Longest Run of the Same Character}
+
+Write \texttt{longest\_char\_run(s)} that returns the length of the longest run of the same character. Empty string \(\rightarrow\) 0.
+Example: \texttt{longest\_char\_run("aaabbbaaaaa")} returns 5.
+
+\textbf{How to build it.}
+Track the length of the current run and the best run seen. When the character changes, reset the current run to 1.
+
+\begin{lstlisting}
+def longest_char_run(s):
+    if len(s) == 0:
+        return 0
+    best = 1
+    cur = 1
+    for i in range(1, len(s)):
+        if s[i] == s[i - 1]:
+            cur += 1               # same character continues the run
+            if cur > best:
+                best = cur
+        else:
+            cur = 1                # new character starts a new run
+    return best
+\end{lstlisting}
+
+In \texttt{"aaabbbaaaaa"} the runs have lengths 3, 3, and 5. The longest is 5.
+
+\section*{40. String Rotation}
+
+Write \texttt{is\_rotation(a, b)} that returns \texttt{True} when \texttt{b} is a rotation of \texttt{a}.
+Examples: \texttt{is\_rotation("abcde", "cdeab")} is \texttt{True}; \texttt{is\_rotation("abcde", "edcba")} is \texttt{False}.
+
+\textbf{How to build it.}
+If the lengths differ, they cannot be rotations. Otherwise every rotation of \texttt{a} appears as a substring of \texttt{a + a}. Checking \texttt{b in (a + a)} after the length test is enough; using \texttt{a in (b + b)} is the same idea with the roles swapped.
+
+\begin{lstlisting}
+def is_rotation(a, b):
+    if len(a) != len(b):
+        return False
+    return a in (b + b)            # every rotation of b sits inside b+b
+\end{lstlisting}
+
+For \texttt{"cdeab"}: \texttt{b + b} is \texttt{"cdeabcdeab"}, which contains \texttt{"abcde"}. For \texttt{"edcba"}, the reversed string is not a cyclic shift, so it is not found that way after a careful length match either---and here \texttt{"abcde"} is not a substring of \texttt{"edcbaedcba"}.
+
+\section*{41. Run-Length Encoding}
+
+Write \texttt{run\_length\_encode(s)} that turns each run into that character followed by its count.
+Example: \texttt{run\_length\_encode("aaabbc")} returns \texttt{"a3b2c1"}.
+
+\textbf{How to build it.}
+Scan runs of equal characters. When the character changes, append the previous character and how many times it appeared, then start a new run. After the loop, flush the final run.
+
+\begin{lstlisting}
+def run_length_encode(s):
+    if len(s) == 0:
+        return ""
+    result = ""
+    ch = s[0]
+    count = 1
+    for i in range(1, len(s)):
+        if s[i] == ch:
+            count += 1
+        else:
+            result += ch + str(count)  # finish the previous run
+            ch = s[i]
+            count = 1
+    result += ch + str(count)      # do not forget the last run
+    return result
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+run & count & piece written \\
+\hline
+\texttt{aaa} & 3 & \texttt{a3} \\
+\texttt{bb} & 2 & \texttt{b2} \\
+\texttt{c} & 1 & \texttt{c1} \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{42. Transpose a Matrix}
+
+Write \texttt{transpose(table)} that swaps rows and columns.
+Example: \texttt{transpose([[1, 2, 3], [4, 5, 6]])} returns \texttt{[[1, 4], [2, 5], [3, 6]]}.
+
+\textbf{How to build it.}
+The new matrix has one row for each old column. Entry \texttt{[c][r]} of the answer is the old \texttt{table[r][c]}.
+
+\begin{lstlisting}
+def transpose(table):
+    result = []
+    for col in range(len(table[0])):   # new rows come from old columns
+        new_row = []
+        for row in range(len(table)):
+            new_row.append(table[row][col])
+        result.append(new_row)
+    return result
+\end{lstlisting}
+
+Old columns \texttt{[1, 4]}, \texttt{[2, 5]}, and \texttt{[3, 6]} become the three new rows.
+
+\section*{43. Count Local Minima}
+
+Write \texttt{count\_local\_mins(grid)} that counts cells strictly less than every existing up/down/left/right neighbor.
+Example: \texttt{count\_local\_mins([[9, 1, 9], [9, 0, 9], [9, 2, 9]])} returns 1 (only the center 0).
+
+\textbf{How to build it.}
+For every cell, compare against each neighbor that exists. Edge cells only check the sides that are present. If any neighbor is less than or equal to the cell, it is not a strict local minimum.
+
+\begin{lstlisting}
+def count_local_mins(grid):
+    count = 0
+    rows = len(grid)
+    cols = len(grid[0])
+    for r in range(rows):
+        for c in range(cols):
+            v = grid[r][c]
+            ok = True
+            if r > 0 and grid[r - 1][c] <= v:          # up
+                ok = False
+            if r < rows - 1 and grid[r + 1][c] <= v:    # down
+                ok = False
+            if c > 0 and grid[r][c - 1] <= v:           # left
+                ok = False
+            if c < cols - 1 and grid[r][c + 1] <= v:    # right
+                ok = False
+            if ok:
+                count += 1
+    return count
+\end{lstlisting}
+
+In the sample, the center 0 is smaller than 1, 2, 9, and 9. The 1 on the top edge is not a local minimum because its downward neighbor is 0.
+
+\section*{44. Trips File Summary}
+
+A file \texttt{trips.txt} has lines \texttt{city,miles,tolls}. Print total miles, the city of the trip with the largest \texttt{miles + tolls}, and how many times two consecutive trips visit the same city.
+
+Example file:
+
+\begin{lstlisting}
+memphis,120,5
+nashville,210,8
+memphis,40,2
+memphis,15,0
+\end{lstlisting}
+
+Example output:
+
+\begin{lstlisting}
+Total miles: 385
+Hardest trip: nashville
+Same city streak: 1
+\end{lstlisting}
+
+\textbf{How to build it.}
+Read each CSV line, convert the numeric fields, and maintain three pieces of state: a miles total, the best score with its city, and a counter of equal consecutive cities.
+
+\begin{lstlisting}
+def main():
+    file = open("trips.txt", "r")
+    total_miles = 0
+    best_score = -1
+    hardest = ""
+    same_city = 0
+    prev_city = ""                 # empty means "no previous trip yet"
+
+    for line in file:
+        city, miles, tolls = line.strip().split(",")
+        miles = int(miles)
+        tolls = int(tolls)
+        total_miles += miles
+        score = miles + tolls
+        if score > best_score:
+            best_score = score
+            hardest = city
+        if prev_city != "" and city == prev_city:
+            same_city += 1         # only consecutive same-city pairs
+        prev_city = city
+
+    file.close()
+    print("Total miles:", total_miles)
+    print("Hardest trip:", hardest)
+    print("Same city streak:", same_city)
+
+main()
+\end{lstlisting}
+
+Miles sum to \(120+210+40+15=385\). Nashville has the largest \(210+8\) score. Only the last two Memphis lines are consecutive same-city trips, so the streak count is 1.
+
+\section*{45. Decimal 45 to Binary}
+
+Convert 45 to binary, showing place values.
+
+\textbf{How to build it.}
+Find powers of two that add to 45. Near 45 the useful places are \(32, 16, 8, 4, 2, 1\).
+
+\[
+45 = 32 + 8 + 4 + 1 = 2^5 + 2^3 + 2^2 + 2^0.
+\]
+
+The bits for places \(32,16,8,4,2,1\) are \(1,0,1,1,0,1\).
+
+\textbf{Answer.} \texttt{101101}
+
+\section*{46. Binary \texttt{110101} to Decimal}
+
+Expand each bit by its place value, with the rightmost bit as \(2^0\):
+
+\begin{align*}
+110101_2
+&= 1\cdot 32 + 1\cdot 16 + 0\cdot 8 + 1\cdot 4 + 0\cdot 2 + 1\cdot 1 \\
+&= 32 + 16 + 4 + 1 \\
+&= 53.
+\end{align*}
+
+\textbf{Answer.} 53
+
+\section*{47. Eight-Bit Unsigned Range}
+
+An unsigned binary number uses exactly 8 bits.
+
+\textbf{What the places are.}
+The place values run from \(2^0\) through \(2^7\): \(1, 2, 4, 8, 16, 32, 64, 128\). The largest value uses every bit on:
+\[
+2^8 - 1 = 255.
+\]
+The pattern \texttt{10000000} has only the \(2^7\) bit on, so its value is 128.
+
+\textbf{Answer.} Largest value 255; \texttt{10000000} means 128.
+
+\section*{48. Binary String to Decimal}
+
+Write \texttt{binary\_to\_decimal(bits)} that converts a string of \texttt{'0'} and \texttt{'1'} characters without calling \texttt{int(bits, 2)}.
+Example: \texttt{binary\_to\_decimal("1011")} returns 11.
+
+\textbf{How to build it.}
+Process bits from left to right. Keep a running total; for each new bit, double what you have so far (shift left by one place) and then add the new bit.
+
+\begin{lstlisting}
+def binary_to_decimal(bits):
+    value = 0
+    for i in range(len(bits)):
+        value = value * 2          # make room for the next bit
+        if bits[i] == "1":
+            value = value + 1      # turn that new low bit on
+    return value
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+bit & \texttt{value} before \(\times 2\) & \texttt{value} after adding bit \\
+\hline
+1 & 0 & \(0\cdot 2 + 1 = 1\) \\
+0 & 1 & \(1\cdot 2 + 0 = 2\) \\
+1 & 2 & \(2\cdot 2 + 1 = 5\) \\
+1 & 5 & \(5\cdot 2 + 1 = 11\) \\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}

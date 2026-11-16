@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{COMP 141}
+\rhead{Final Practice Problems}
+\cfoot{\thepage}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=none,
+    aboveskip=4pt,
+    belowskip=4pt
+}
+
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=3pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{COMP 141: Final Practice Problems}}\\[6pt]
+    Fall 2026
+\end{center}
+
+\vspace{0.1in}
+
+Solutions are in \texttt{final-practice-solutions.pdf}. Try each problem before looking.
+
+\section*{Topics to Review}
+
+\begin{itemize}
+    \item Everything we've learned in this course;
+    \item variables, operators, conditionals, and functions;
+    \item \texttt{while} and \texttt{for} loops, including \texttt{range}, nested loops,
+          \texttt{break}, and \texttt{continue};
+    \item strings: indexing, slicing, and the methods on the string handout;
+    \item lists: indexing, slicing, \texttt{append}/\texttt{insert}/\texttt{remove}, and aliasing;
+    \item two-dimensional lists, including rows of different lengths;
+    \item files: reading line by line, \texttt{split}, converting with \texttt{int}/\texttt{float},
+          and writing comma-separated output;
+    \item binary numbers.
+\end{itemize}
+
+You may use any function from the string or list handouts unless a problem forbids it.
+Do not use dictionaries, sets, list comprehensions, or \texttt{max}/\texttt{min} unless a
+problem explicitly allows them.
+
+\section*{Practice Problems}
+
+Use the following line of code to answer questions 1--6.
+\begin{lstlisting}
+lst1 = [1, 3, 5, 7, 9, 11]
+\end{lstlisting}
+
+\begin{enumerate}
+
+\item What is \texttt{len(lst1)}?
+\begin{enumerate}[label=\alph*.]
+    \item 6
+    \item 7
+    \item 8
+    \item 5
+\end{enumerate}
+
+\item What is the index of the maximum value in \texttt{lst1}?
+\begin{enumerate}[label=\alph*.]
+    \item 0
+    \item 4
+    \item 5
+    \item 6
+\end{enumerate}
+
+\item What is the value of \texttt{lst1} after the following line of code is run?
+\begin{lstlisting}
+lst1.remove(3)
+\end{lstlisting}
+\begin{enumerate}[label=\alph*.]
+    \item \texttt{[1, 3, 5, 7, 9, 11]}
+    \item \texttt{[1, 5, 7, 9, 11]}
+    \item \texttt{[1, 3, 5, 9, 11]}
+    \item \texttt{[1, 3, 5]}
+\end{enumerate}
+
+\item What is the value of \texttt{lst1} after the following line of code is run
+(use the original \texttt{lst1})?
+\begin{lstlisting}
+lst1.insert(2, 4)
+\end{lstlisting}
+\begin{enumerate}[label=\alph*.]
+    \item \texttt{[1, 3, 5, 7, 2, 9, 11]}
+    \item \texttt{[1, 3, 2, 5, 7, 9, 11]}
+    \item \texttt{[1, 3, 4, 5, 7, 9, 11]}
+    \item \texttt{[1, 3, 5, 7, 4, 9, 11]}
+\end{enumerate}
+
+\item What is displayed when the following program is run?
+\begin{lstlisting}
+nums = 6 * [0]
+x = nums[5]
+print("Done")
+\end{lstlisting}
+\begin{enumerate}[label=\alph*.]
+    \item \texttt{[0,0,0,0,0,0]}
+    \item \texttt{0}
+    \item \texttt{Done}
+    \item An error occurs.
+\end{enumerate}
+
+\item What would be displayed by the following code?
+\begin{lstlisting}
+list1 = [1, 3]
+list2 = list1
+list1[0] = 4
+print(list2)
+\end{lstlisting}
+\begin{enumerate}[label=\alph*.]
+    \item \texttt{[1, 3]}
+    \item \texttt{[4, 3]}
+    \item \texttt{[1, 4]}
+    \item \texttt{[1, 3, 4]}
+\end{enumerate}
+
+\item What will be displayed by the following code?
+\begin{lstlisting}
+myList = [1, 2, 3, 4, 5, 6]
+for i in range(0, len(myList) - 1):
+    myList[i] = myList[i + 1]
+print(myList)
+\end{lstlisting}
+\begin{enumerate}[label=\alph*.]
+    \item \texttt{[2, 3, 4, 5, 6, 1]}
+    \item \texttt{[6, 1, 2, 3, 4, 5]}
+    \item \texttt{[2, 3, 4, 5, 6, 6]}
+    \item \texttt{[1, 1, 2, 3, 4, 5]}
+\end{enumerate}
+
+\item Assume \texttt{x = [[1, 2], [3, 4, 5], [5, 6, 5, 9]]}.
+What are \texttt{len(x[0])}, \texttt{len(x[1])}, and \texttt{len(x[2])}?
+\begin{enumerate}[label=\alph*.]
+    \item 2, 3, and 3
+    \item 2, 3, and 4
+    \item 3, 3, and 3
+    \item 1, 2, and 3
+\end{enumerate}
+
+\item What will be displayed by the following code?
+\begin{lstlisting}
+matrix = [[1, 2, 3, 4],
+          [4, 5, 6, 7],
+          [8, 9, 10, 11],
+          [12, 13, 14, 15]]
+
+for i in range(0, len(matrix)):
+    print(matrix[i][1], end=" ")
+\end{lstlisting}
+\begin{enumerate}[label=\alph*.]
+    \item \texttt{1 2 3 4}
+    \item \texttt{4 5 6 7}
+    \item \texttt{1 4 8 12}
+    \item \texttt{2 5 9 13}
+    \item \texttt{3 6 10 14}
+\end{enumerate}
+
+\item What is the value of the variable \texttt{string1} after the following code runs?
+\begin{lstlisting}
+string1 = "Hello"
+string1 += " world"
+\end{lstlisting}
+
+\item What is the value of the variable \texttt{list1} after the following code runs?
+\begin{lstlisting}
+list1 = [2, 4, 6, 8, 10]
+list1[3] = 1
+\end{lstlisting}
+
+\item What will be displayed by the following program?
+\begin{lstlisting}
+values = [[3, 4, 5, 1], [33, 6, 1, 2]]
+
+v = values[0][0]
+r = 0
+c = 0
+for row in range(0, len(values)):
+    for column in range(0, len(values[row])):
+        if v < values[row][column]:
+            v = values[row][column]
+            r = row
+            c = column
+
+print(v, r, c)
+\end{lstlisting}
+
+\item What will be displayed by the following code?
+\begin{lstlisting}
+m = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]]
+print(m[2][1])
+\end{lstlisting}
+
+\item What will be displayed by the following code?
+\begin{lstlisting}
+m = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]]
+for x in range(len(m)):
+    print(x, end=" ")
+\end{lstlisting}
+
+\item Write a function called \texttt{remove\_odds} that takes a list of numbers \texttt{L}
+and returns a list with all odd numbers removed. You may modify \texttt{L} itself, or create
+a new list and return that.
+
+Example: \texttt{remove\_odds([1, 2, 3, 4, 5, 6])} returns \texttt{[2, 4, 6]}.
+
+\begin{lstlisting}
+def remove_odds(L):
+\end{lstlisting}
+
+\item Write a function \texttt{paired\_sums} that takes a list and returns a list of the sums
+of consecutive pairs of values.
+
+Example: \texttt{paired\_sums([2, 3, 5, 1, 6])} returns \texttt{[5, 8, 6, 7]}.
+
+\begin{lstlisting}
+def paired_sums(L):
+\end{lstlisting}
+
+\item Write a function called \texttt{count\_nums} that takes a list of integers and returns a
+list containing the counts of each number from 0 through 9. You may assume every value in the
+list is between 0 and 9 inclusive.
+
+Hint: create a list \texttt{counts} of length 10 filled with zeros. If you see a 5, do
+\texttt{counts[5] += 1}.
+
+Example: \texttt{count\_nums([4, 3, 6, 2, 7, 9, 2, 9, 0, 0, 2, 6, 6])} returns
+\texttt{[2, 0, 3, 1, 1, 0, 3, 1, 0, 2]}.
+
+\begin{lstlisting}
+def count_nums(lst):
+\end{lstlisting}
+
+\item Write a function called \texttt{max\_sum\_column} that takes a rectangular 2-D list and
+returns the index and sum of the column with the maximum sum.
+
+Example: \texttt{max\_sum\_column([[5, 2, 8, 4], [-9, 0, 4, 1], [5, 6, 4, 8]])}
+returns \texttt{2, 16}.
+
+\begin{lstlisting}
+def max_sum_column(table):
+\end{lstlisting}
+
+\item Write a function called \texttt{print\_largest\_in\_row} that prints the largest number
+in each row of a matrix, one number per line. Do not call \texttt{max}.
+
+Example: \texttt{print\_largest\_in\_row([[5, 2, 8, 4], [-9, 10, 4, 1], [5, 6, 4, 7]])}
+prints
+\begin{lstlisting}
+8
+10
+7
+\end{lstlisting}
+
+\begin{lstlisting}
+def print_largest_in_row(table):
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+total = 0
+for n in [3, 1, 4, 1, 5, 9, 2]:
+    if n == 1:
+        continue
+    if n > 5:
+        break
+    total += n
+print(total)
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+s = "abacabad"
+count = 0
+for i in range(len(s) - 2):
+    if s[i] == s[i + 2]:
+        count += 1
+print(count)
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+def bump(L, n):
+    L.append(n)
+    n = n + 10
+    return n
+
+nums = [1, 2]
+k = 5
+r = bump(nums, k)
+print(nums)
+print(k)
+print(r)
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+for r in range(len(grid)):
+    if r % 2 == 0:
+        for c in range(len(grid[r])):
+            print(grid[r][c], end=" ")
+    else:
+        for c in range(len(grid[r]) - 1, -1, -1):
+            print(grid[r][c], end=" ")
+print()
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+s = "comp"
+out = ""
+for i in range(len(s) - 1, -1, -1):
+    out += s[i]
+    if i % 2 == 0:
+        out += "!"
+print(out)
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+def check(a, b):
+    if a < b:
+        print("lo")
+    elif a == b:
+        print("eq")
+    if a + b > 10:
+        print("big")
+    else:
+        print("small")
+
+check(3, 8)
+check(6, 6)
+check(9, 1)
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+x = 7
+while x != 1:
+    print(x)
+    if x % 2 == 0:
+        x = x // 2
+    else:
+        x = 3 * x + 1
+\end{lstlisting}
+
+\item What are the final values of \texttt{a} and \texttt{b}?
+\begin{lstlisting}
+a = [[1, 2], [3, 4]]
+b = a[:]
+b[0][0] = 9
+b.append([5, 6])
+print(a)
+print(b)
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+def scramble(L):
+    i = 0
+    while i < len(L) - 1:
+        if L[i] > L[i + 1]:
+            temp = L[i]
+            L[i] = L[i + 1]
+            L[i + 1] = temp
+            if i > 0:
+                i -= 1
+            else:
+                i += 1
+        else:
+            i += 1
+    return L
+
+print(scramble([3, 1, 4, 2]))
+\end{lstlisting}
+
+\item What does this code print?
+\begin{lstlisting}
+rows = ["12 7", "3 9", "4 4", "8 1"]
+best = -1
+label = ""
+prev = -1
+streak = 0
+for line in rows:
+    left, right = line.split()
+    left = int(left)
+    right = int(right)
+    score = left + right
+    if score > best:
+        best = score
+        label = line
+    if left == right:
+        streak += 1
+    if prev >= 0 and left + right == prev:
+        print("match", prev)
+    prev = left + right
+print("best", label)
+print("ties", streak)
+\end{lstlisting}
+
+\item Write \texttt{every\_other\_sum(L)} that returns the sum of the elements at even indexes
+(0, 2, 4, \ldots).
+
+Example: \texttt{every\_other\_sum([4, 1, 5, 2, 8])} returns \(4+5+8=17\).
+
+\begin{lstlisting}
+def every_other_sum(L):
+\end{lstlisting}
+
+\item Write \texttt{ends\_with\_vowel(s)} that returns \texttt{True} if \texttt{s} is nonempty
+and its last character is one of \texttt{a}, \texttt{e}, \texttt{i}, \texttt{o}, \texttt{u}
+(lowercase only), otherwise \texttt{False}.
+
+\begin{lstlisting}
+def ends_with_vowel(s):
+\end{lstlisting}
+
+\item Write \texttt{unique\_in\_order(L)} that returns a new list with duplicates removed,
+keeping only the first occurrence of each value, in the original order.
+
+Example: \texttt{unique\_in\_order([3, 1, 3, 2, 1, 4])} returns \texttt{[3, 1, 2, 4]}.
+
+\begin{lstlisting}
+def unique_in_order(L):
+\end{lstlisting}
+
+\item Write \texttt{interleave(a, b)} that returns a string made by alternating characters from
+\texttt{a} and \texttt{b}, starting with \texttt{a}. If one string is longer, append the extra
+characters at the end.
+
+Example: \texttt{interleave("abc", "XY")} returns \texttt{"aXbYc"}.
+
+\begin{lstlisting}
+def interleave(a, b):
+\end{lstlisting}
+
+\item Write \texttt{column(table, j)} that returns a new 1-D list containing column \texttt{j}
+of a rectangular 2-D list.
+
+Example: \texttt{column([[1, 2, 3], [4, 5, 6]], 1)} returns \texttt{[2, 5]}.
+
+\begin{lstlisting}
+def column(table, j):
+\end{lstlisting}
+
+\item Write \texttt{running\_totals(L)} that returns a new list where each entry is the sum of
+\texttt{L[0]} through that index.
+
+Example: \texttt{running\_totals([2, 3, 5])} returns \texttt{[2, 5, 10]}.
+
+\begin{lstlisting}
+def running_totals(L):
+\end{lstlisting}
+
+\item Write \texttt{word\_lengths(filename)} that opens a text file whose every line is a single
+word, and returns a list of the lengths of those words (use \texttt{strip}).
+
+\begin{lstlisting}
+def word_lengths(filename):
+\end{lstlisting}
+
+\item Write \texttt{write\_csv\_row(filename, L)} that opens \texttt{filename} for writing and
+writes the values of list \texttt{L} as one comma-separated line with no spaces, followed by a
+newline. Values may be ints or strings; convert with \texttt{str}.
+
+Example: \texttt{write\_csv\_row("out.txt", [5, 2, 8])} creates a file containing
+\texttt{5,2,8} and a newline.
+
+\begin{lstlisting}
+def write_csv_row(filename, L):
+\end{lstlisting}
+
+\item Write \texttt{peak\_indexes(L)} that returns a list of indexes \texttt{i} where
+\(0 < i < \texttt{len(L)}-1\) and \texttt{L[i]} is strictly greater than both neighbors.
+
+Example: \texttt{peak\_indexes([1, 3, 2, 5, 4, 0, 6, 5])} returns \texttt{[1, 3, 6]}.
+
+\begin{lstlisting}
+def peak_indexes(L):
+\end{lstlisting}
+
+\item Write \texttt{longest\_char\_run(s)} that returns the length of the longest run of the same
+character in \texttt{s}. If \texttt{s} is empty, return 0.
+
+Example: \texttt{longest\_char\_run("aaabbbaaaaa")} returns 5.
+
+\begin{lstlisting}
+def longest_char_run(s):
+\end{lstlisting}
+
+\item Write \texttt{is\_rotation(a, b)} that returns \texttt{True} if \texttt{b} is some rotation
+of \texttt{a} (same characters in a cycle), otherwise \texttt{False}.
+
+Example: \texttt{is\_rotation("abcde", "cdeab")} returns \texttt{True}.
+\texttt{is\_rotation("abcde", "edcba")} returns \texttt{False}.
+
+\begin{lstlisting}
+def is_rotation(a, b):
+\end{lstlisting}
+
+\item Write \texttt{run\_length\_encode(s)} that returns a compressed string: each run of identical
+characters becomes that character followed by the run length.
+
+Example: \texttt{run\_length\_encode("aaabbc")} returns \texttt{"a3b2c1"}.
+
+\begin{lstlisting}
+def run_length_encode(s):
+\end{lstlisting}
+
+\item Write \texttt{transpose(table)} that returns a new rectangular matrix where rows and columns
+are swapped. Assume \texttt{table} has at least one row and is rectangular.
+
+Example: \texttt{transpose([[1, 2, 3], [4, 5, 6]])} returns \texttt{[[1, 4], [2, 5], [3, 6]]}.
+
+\begin{lstlisting}
+def transpose(table):
+\end{lstlisting}
+
+\item Write \texttt{count\_local\_mins(grid)} that counts how many cells in a rectangular grid are
+\emph{strictly less than every existing} up/down/left/right neighbor. Edge cells only compare
+against neighbors that exist.
+
+Example: \texttt{count\_local\_mins([[9, 1, 9], [9, 0, 9], [9, 2, 9]])} returns 1
+(only the center 0).
+
+\begin{lstlisting}
+def count_local_mins(grid):
+\end{lstlisting}
+
+\item A file \texttt{trips.txt} has one trip per line: \texttt{city,miles,tolls} where
+\texttt{miles} and \texttt{tolls} are integers. Write a complete program that prints:
+\begin{enumerate}[label=\alph*.]
+    \item the total miles,
+    \item the city of the trip with the largest \texttt{miles + tolls} cost score,
+    \item how many times two consecutive trips visit the same city.
+\end{enumerate}
+Example file:
+\begin{lstlisting}
+memphis,120,5
+nashville,210,8
+memphis,40,2
+memphis,15,0
+\end{lstlisting}
+Example output:
+\begin{lstlisting}
+Total miles: 385
+Hardest trip: nashville
+Same city streak: 1
+\end{lstlisting}
+(The consecutive same-city count is 1 because only the last two Memphis trips are adjacent.)
+
+\item Convert the decimal number 45 into binary. Show the place values you use, and write the
+final binary number.
+
+\item Convert the binary number \texttt{110101} into decimal. Show how you expand it with powers
+of two.
+
+\item An unsigned binary number uses exactly 8 bits. What is the largest decimal value it can
+represent? What decimal value is represented by \texttt{10000000}?
+
+\item Write a function \texttt{binary\_to\_decimal(bits)} that takes a string of \texttt{'0'} and
+\texttt{'1'} characters and returns the corresponding decimal integer. Do not call
+\texttt{int(bits, 2)}.
+
+Example: \texttt{binary\_to\_decimal("1011")} returns 11.
+
+\begin{lstlisting}
+def binary_to_decimal(bits):
+\end{lstlisting}
+
+\end{enumerate}
+
+\end{document}
