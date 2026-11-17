@@ -1,0 +1,427 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\setlist[enumerate]{leftmargin=1.7em,itemsep=0.45em,topsep=0.3em,parsep=0.15em}
+\setlist[itemize]{leftmargin=1.3em,itemsep=0.15em,topsep=0.2em}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{black!20},
+  backgroundcolor=\color{black!3},
+  aboveskip=4pt,
+  belowskip=4pt,
+  breaklines=true
+}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{COMP 322: Final Study Guide}
+\rhead{Fall 2026}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+{\Large COMP 322: Final Exam Study Guide}\\[0.25em]
+Computer Vision and Image Processing \quad$\cdot$\quad Fall 2026\\[0.15em]
+Prof.\ Hong Xu
+\end{center}
+
+\noindent
+Work through these questions as practice for the comprehensive final. Solutions at the end include explanations; try each problem before looking.
+Course conventions: correlation uses the kernel as written; convolution flips $180^\circ$; PyTorch \texttt{Conv2d} implements correlation.
+
+\section*{1. Topics covered}
+
+\begin{itemize}
+\item Filtering: low-pass vs high-pass; box filters; Laplacian-style kernels (neighbor comparison, sum-to-zero); what each is for; correlation vs convolution.
+\item Sampling and aliasing; Nyquist rate; why blur before downsampling.
+\item Canny: Gaussian blur, gradients, non-maximum suppression (NMS), hysteresis.
+\item Cameras: $u=fx/z$, $v=fy/z$; intrinsics $K$ and extrinsics $[R\mid\mathbf{t}]$; entry counts vs degrees of freedom; calibration; focal length vs depth.
+\item Losses and training basics: mean absolute error (MAE) / mean squared error (MSE) vs cross-entropy; softmax; gradients; train vs eval modes; train/val/test splits.
+\item Convolutional neural networks (CNNs): output size, parameter count, receptive field, pooling; \texttt{Conv2d} as correlation.
+\item ConvNeXt (PA5 / reading): block order; inverted bottleneck vs ResNet; training-recipe modernizations.
+\item Vision Transformer (ViT) (PA5 / reading): patches to tokens; class (\texttt{[CLS]}) and positional embeddings; data needs vs CNN inductive biases.
+\item PA5 practice: train vs eval transforms and ImageNet normalize; fine-tune vs freeze; learning rates.
+\item Transformers (Lecture~11): scaled dot-product attention (intuition and formula); multi-head; causal mask; cross-attention; decoder-only language models; Vision Transformer (ViT) differences.
+\item Encoder--decoder dense prediction (Lecture~10): Fully Convolutional Network (FCN) / U-Net skips; upsample options; segmentation vs detection.
+\item Nonlinear Activation Free Network (NAFNet) / Simple Baselines: U-Net-like structure; SimpleGate; complexity vs performance.
+\item PA6 dense prediction: Atrous Spatial Pyramid Pooling (ASPP) and dilation; mean Intersection-over-Union (mIoU); You Only Look Once (YOLO)-like grid decode.
+\item Denoising Diffusion Probabilistic Model (DDPM) (PA6 / reading): forward noising and $\bar\alpha_t$; noise prediction and mean squared error (MSE); ancestral sampling; how this differs from multimodal large language model (LLM) chat image interfaces.
+\item Coding: attention forward; PA5 ConvNeXt block, TinyViT forward, transforms; PA6 ASPP, YOLO loss, box decode, \texttt{q\_sample}.
+\end{itemize}
+
+\section*{2. Practice questions}
+
+\begin{enumerate}
+
+\item A $3\times 3$ box filter averages a neighborhood. A \emph{Laplacian-style} kernel compares a pixel to its neighbors: a negative center, positive neighbors, and coefficients that sum to zero, e.g.\
+\[
+\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}.
+\]
+Classify each as low-pass or high-pass and explain \emph{in terms of frequency / flat vs changing intensity} what each does. Why do Laplacian coefficients summing to zero matter on a constant image? Give one example of what each filter might be \emph{for} in a vision pipeline.
+
+\item For signal $[4, 2, 0, 3]$ and kernel $[1, 2, 1]$, compute every valid center-aligned output under correlation and under convolution (no padding; only positions where the kernel fully overlaps). Show work.
+
+\item Canny uses Gaussian blur, gradients, non-maximum suppression (NMS), then hysteresis. Explain what goes wrong if you (i) skip the blur, (ii) skip NMS, or (iii) use a single threshold instead of hysteresis.
+
+\item You sample a 1-D sinusoid of frequency $f$ at rate $f_s$. State the Nyquist condition. If $f_s$ is too low, what is aliasing, and why does low-pass filtering before downsampling reduce it?
+
+\item Camera: $u=fx/z$. Keep the world point fixed. Compare doubling $f$ vs.\ moving the camera so depth $z$ halves. Do $(u,v)$ change the same way? What differs geometrically about the viewing pyramid / field of view?
+
+\item Write the intrinsic matrix $K$ using symbols $f_x,f_y,s,c_x,c_y$, and write the extrinsic matrix $[R\mid\mathbf{t}]$ in block form. How many scalar numbers are stored in $K$ and in $[R\mid\mathbf{t}]$ altogether (just count the entries)? Why is that entry count \emph{not} equal to the number of degrees of freedom of the camera / of $M=K[R\mid\mathbf{t}]$?
+
+\item World point $(X,Y,Z)=(2,-1,5)$, camera at origin, $R=I$, $\mathbf{t}=\mathbf{0}$, $f=50$, principal point $(c_x,c_y)=(0,0)$. Compute $(u,v)$. Then rotate the camera $90^\circ$ about $Z$ so the new camera $x$-axis aligns with world $-Y$ and camera $y$-axis with world $X$ (still looking along $+Z$). Recompute camera-frame $(x,y,z)$ and $(u,v)$.
+
+\item Softmax scores $\mathbf{s}=(0,2,0)$; true class is class~$2$ (1-based). Compute all $p_c$ and $-\log p_y$ numerically (you may leave $e$ in the exact form, but also give a decimal). If scores become $(0,20,0)$, what happens to the loss, and why is that desirable?
+
+\item $p=w^\top x$ (no bias), $L=\tfrac12(p-t)^2$, with $w=\begin{bmatrix}1\\-1\end{bmatrix}$, $x=\begin{bmatrix}2\\0\end{bmatrix}$, $t=0$. Compute $p$, $L$, and $\nabla_w L$. Take one step with $\eta=0.1$.
+
+\item Conv layer: in channels $C_{\mathrm{in}}=3$, out $C_{\mathrm{out}}=64$, kernel $7\times 7$, stride $2$, padding $3$, bias on. Input $(N,3,224,224)$. Give output shape and parameter count. Then argue in one sentence whether this stem layer alone can have a large receptive field relative to $224$.
+
+\item Two convs: $3\times 3$ stride $1$, then $3\times 3$ stride $2$, both padding $1$, no dilation. Starting receptive field $\mathrm{RF}=1$. Track receptive field size after each layer (use the standard recurrence $\mathrm{RF}'=\mathrm{RF}+(k-1)\cdot\mathrm{jump}$, $\mathrm{jump}'=\mathrm{jump}\cdot\mathrm{stride}$).
+
+\item True/false; correct each false claim with one sentence.
+  \begin{enumerate}
+  \item \texttt{Conv2d} flips the kernel like mathematical convolution.
+  \item Batch Normalization (BatchNorm) in \texttt{eval()} updates running mean/variance from the current batch.
+  \item Cross-entropy in PyTorch wants log-probabilities as input.
+  \item Max-pool increases the number of channels.
+  \end{enumerate}
+
+\item Draw a ConvNeXt block dataflow including the channels-last LayerNorm permute trick used in PA5. Mark where the residual is added. What would break if you applied \texttt{LayerNorm} on NCHW without permuting?
+
+\item ConvNeXt vs ResNet bottleneck: compare (i) where spatial mixing happens relative to channel width, (ii) which nonlinearity, (iii) which normalization. Why did the authors also modernize the \emph{training recipe}?
+
+\item Vision Transformer (ViT): for a $128\times 128$ image and $16\times 16$ patches (as in PA5 TinyViT), how many patch tokens are there? Why is the positional embedding length $65$ in that assignment? What fails if you omit positional embeddings?
+
+\item Argue why a Vision Transformer (ViT) can need more data than a convolutional neural network (CNN) of similar size. Give one concrete inductive bias CNNs have that vanilla ViTs lack.
+
+\item PA5 practice: design \texttt{make\_train\_transforms} vs \texttt{make\_eval\_transforms} for ImageNet-pretrained fine-tuning on $128\times 128$ crops. List required ops and say which must \emph{not} appear at eval. Why ImageNet mean/std specifically?
+
+\item You fine-tune a pretrained ConvNeXt at lr $5\times 10^{-5}$ for 2 epochs and separately train a frozen-backbone head at lr $10^{-3}$ for 1 epoch (PA5). What is each experiment testing? Why are the learning rates different?
+
+\item Derive (short): if entries of $QK^\top$ have variance proportional to $d$ for random-ish keys/queries, why divide by $\sqrt{d}$ before softmax?
+
+\item Multi-head attention: if total width is $d_{\mathrm{model}}$ and there are $h$ heads, what is the usual per-head dimension? Why split into heads instead of one big attention?
+
+\item Encoder--decoder machine translation (MT) Transformer: write where $Q$, $K$, $V$ come from in (i) encoder self-attention, (ii) decoder masked self-attention, (iii) decoder cross-attention.
+
+\item List every stage of a decoder-only language model (LM) from token ids to next-token distribution. Mark where the causal mask acts. Then list what changes for a classification Vision Transformer (ViT) (input, mask, head).
+
+\item Shapes: $N=5$ tokens, $d=64$, $h=8$ heads. Give shapes of per-head $Q$, of $QK^\top$, of attention weights, and of the concatenated multi-head output before the output projection.
+
+\item Manual attention: $d=1$,
+\[
+Q=\begin{bmatrix}2\\0\end{bmatrix},\
+K=\begin{bmatrix}1\\1\end{bmatrix},\
+V=\begin{bmatrix}3\\9\end{bmatrix}.
+\]
+Compute scaled scores, row-softmax, and output. Which value does token~$1$ prefer and why?
+
+\item U-Net / Fully Convolutional Network (FCN): explain skip connections as a frequency / resolution story (what the encoder loses, what skips restore). Compare bilinear upsample vs transposed convolution on artifacts and parameters.
+
+\item Semantic segmentation vs object detection: define outputs, typical losses, and a situation where detection is enough but segmentation is not (and the reverse).
+
+\item Atrous Spatial Pyramid Pooling (ASPP) with dilations $(1,6,12,18)$ as in PA6: what is the effective sampling span of a $3\times 3$ kernel with dilation $12$? Why run branches in parallel then $1\times 1$ project?
+
+\item Mean Intersection-over-Union (mIoU): write the per-class Intersection-over-Union (IoU) formula. Why can pixel accuracy be high while mIoU is poor on CamVid-like data?
+
+\item You Only Look Once (YOLO)-like (PA6): image $128$, grid $8$. Cell $(g_x,g_y)=(3,1)$ stores $(t_x,t_y,t_w,t_h)=(0.2,0.8,0.25,0.1)$ with conf $=1$. Decode center $(c_x,c_y)$ and width/height. Then convert to box corners $(x_0,y_0,x_1,y_1)$ assuming center parameterization.
+
+\item Nonlinear Activation Free Network (NAFNet): what architectural family is it? How does SimpleGate provide nonlinearity without ReLU / Gaussian Error Linear Unit (GELU)? What claim do the authors make about complexity vs performance?
+
+\item Denoising Diffusion Probabilistic Model (DDPM): interpret each term in $x_t=\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon$. As $t$ increases, what happens to $\bar\alpha_t$ and to the signal-to-noise balance?
+
+\item Denoising Diffusion Probabilistic Model (DDPM) training objective: write the noise-prediction mean squared error (MSE) loss for a minibatch (including sampling $t$ and $\epsilon$). Why is this easier than explicitly predicting $x_0$ at large $t$?
+
+\item Ancestral sampling (Denoising Diffusion Probabilistic Model / DDPM): start from what? In one reverse step, what roles do the predicted noise and $\beta_t$ play at a high level (no need to memorize the full mean formula)?
+
+\item Compare three PA6 task heads: DeepLabLite logits $(N,C,H,W)$, Tiny You Only Look Once (YOLO) $(N,5,G,G)$, TinyUNet noise $(N,1,28,28)$. For each, name the supervision target.
+
+\item Write \texttt{attention(Q, K, V)} for arrays of shape $(N,d)$:
+\[
+\mathrm{softmax}(QK^\top/\sqrt{d})\,V
+\]
+with row-wise softmax. Do not call a library attention API.
+
+\item Write a PA5-style \texttt{ConvNeXtBlock} (\texttt{\_\_init\_\_} and \texttt{forward}) for $(N,C,H,W)$: depthwise $7\times 7$, channels-last LayerNorm, $1\times 1$ expand $\times 4$, Gaussian Error Linear Unit (GELU), $1\times 1$ project, residual.
+
+\item Write \texttt{TinyViT.forward}: patchify with a stride-$16$ conv, prepend the class (\texttt{[CLS]}) token, add positional embeddings, run the Transformer encoder, LayerNorm the class token, then a linear head.
+
+\item Write PA5 \texttt{make\_train\_transforms} and \texttt{make\_eval\_transforms} (resize, crop, flip, jitter, ImageNet normalize).
+
+\item Write Atrous Spatial Pyramid Pooling \texttt{ASPP.forward}: parallel dilated branches $(1,6,12,18)$ as in PA6, concat, $1\times 1$ project. State the channel count into the projector.
+
+\item Write \texttt{yolo\_loss(pred, target)} for $(N,5,G,G)$: confidence mean squared error (MSE) with sigmoid on pred conf; box MSE only on object cells.
+
+\item Write \texttt{decode\_boxes(pred, img\_size=128, conf\_thresh=0.4)} returning per-image boxes $(K,5)$ as $x_0,y_0,x_1,y_1,\mathrm{conf}$ (PA6 convention).
+
+\item Write \texttt{q\_sample(x0, t, noise)} with precomputed \texttt{alpha\_bars}:
+$x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon$.
+
+\item A 1-D finite-difference gradient kernel is $[1, 0, -1]$ (correlation). On the signal $[0, 0, 5, 5, 5]$, compute the three center-aligned correlation outputs where the kernel fully overlaps. Where is the response largest, and why does that match an ``edge''?
+
+\item Max-pool with $2\times 2$ window and stride $2$ is applied to a single-channel map
+\[
+\begin{bmatrix}1&3&0&2\\4&0&5&1\\2&2&9&0\\0&7&1&3\end{bmatrix}.
+\]
+Write the $2\times 2$ output.
+
+\item In backpropagation through $y=\mathrm{ReLU}(x)$, when is the local gradient $\partial y/\partial x$ equal to $0$? Why does that matter for training deep nets?
+
+\item PA5 freeze experiment: you set \texttt{requires\_grad=False} on the backbone and train only the new classifier. Name one advantage and one limitation of this setup compared with full fine-tuning.
+
+\item For multi-head attention with $d_{\mathrm{model}}=64$ and $h=4$, you split into heads, run attention per head, then concatenate. What shape is each head's $V$, and what shape enters the final output projection $W_O$?
+
+\item DeepLabLite (PA6) downsamples $128\to 16$ with three stride-2 blocks, runs Atrous Spatial Pyramid Pooling (ASPP), then bilinear-upsamples logits to $128\times 128$. Why upsample after the classifier $1\times 1$ rather than before ASPP?
+
+\item In You Only Look Once (YOLO)-style training targets, why is box regression loss applied only on cells with $\mathrm{conf}=1$, while confidence loss is applied on all cells?
+
+\item Denoising Diffusion Probabilistic Model (DDPM): if $\bar\alpha_t\approx 1$ at small $t$ and $\bar\alpha_t\approx 0$ at large $t$, describe $x_t$ in each regime. Why must the network also receive the timestep $t$ (or an embedding of $t$)?
+
+\item In a few sentences, what does the attention mechanism do \emph{intuitively}? Do not only restate the matrix formula.
+
+\item Is image generation mainly done by asking a multimodal large language model (LLM) to emit pixels directly, or by some other process? Name the approach from Programming Assignment~6 / the Denoising Diffusion Probabilistic Model (DDPM) reading, and contrast it briefly with a chat-style multimodal LLM interface.
+
+\item When would you blur an image with a box filter, and when would you instead use a Laplacian-style (neighbor-difference) kernel? Give one concrete pipeline goal for each.
+
+\item You have a small custom dataset (a few thousand images) and a large ImageNet-pretrained backbone. Should you usually fine-tune the whole network at a high learning rate, freeze the backbone and train a new head, or fine-tune with a small learning rate? Justify.
+
+\item Why does a decoder-only language model need a causal attention mask, while a standard classification Vision Transformer (ViT) usually does not?
+
+\item You need multi-scale context for street-scene labels without building a much deeper stack of stride-2 layers. Why might Atrous Spatial Pyramid Pooling (ASPP) be a better fit than simply adding more ordinary $3\times 3$ convolutions at full resolution?
+
+\item A model reports 95\% pixel accuracy but only 40\% mean Intersection-over-Union (mIoU) on CamVid-like data. What does that pattern suggest about which classes are being handled well, and which metric would you trust more for rare classes?
+
+\item For each goal, pick the better tool and say why in one sentence: (i) generate a new fashion-item image from noise, (ii) mark every road pixel in a driving frame, (iii) draw a box around each pedestrian.
+
+\end{enumerate}
+
+\newpage
+\noindent\textbf{Solutions}
+
+\begin{enumerate}
+
+\item Box filter: \textbf{low-pass}. Averaging kills high-frequency oscillation and noise; a constant patch stays constant. For: denoising, blur before downsampling, gentle smoothing. Laplacian-style: \textbf{high-pass}. Because weights sum to $0$, a constant image yields $0$ response (flat regions cancel). Where intensity changes abruptly across neighbors (edges), the response is large, so edges light up. Sum-to-zero means ``ignore the mean / keep changes.'' For: highlighting edges or local change, as a building block for sharpening / edge maps.
+
+\item Kernel fully overlaps centers at indices $1$ and $2$ (0-based) of the length-$4$ signal.
+Correlation with $[1,2,1]$: at index $1$: $1\cdot4+2\cdot2+1\cdot0=8$; at index $2$: $1\cdot2+2\cdot0+1\cdot3=5$.
+Convolution flips the kernel to $[1,2,1]$ (symmetric), so the same outputs $8$ and $5$. If the kernel were asymmetric, correlation and convolution would differ; that is the point of the course convention.
+
+\item (i) Without blur, gradients from noise create many false edge fragments. (ii) Without NMS, edges stay thick ridges; hysteresis cannot pick a thin contour. (iii) A single threshold either breaks weak-but-real edge chains (too high) or floods the map with noise (too low). Hysteresis keeps strong seeds and links weak continuations.
+
+\item Need $f_s>2f$ (Nyquist). Aliasing: high frequency appears as a lower frequency after sampling. Preblur removes those high frequencies so they cannot fold into the baseband when you decimate.
+
+\item Both scale $u=fx/z$ by $2$, so image size doubles in both stories. Geometrically, doubling $f$ narrows the field of view like a telephoto (pyramid of length $f$ stretches). Halving $z$ means you moved closer: parallax / depth ordering and what fits in frame change differently than a pure focal-length zoom. On the pure pinhole similar-triangles model both multiply $u$ equally; say so, then note FOV/pyramid interpretation differs.
+
+\item
+\[
+K=\begin{bmatrix}f_x&s&c_x\\0&f_y&c_y\\0&0&1\end{bmatrix},\qquad
+[R\mid\mathbf{t}]
+\text{ is $3\times 4$}.
+\]
+Entry count: $K$ has $9$ numbers written down and $[R\mid\mathbf{t}]$ has $12$, so $21$ stored entries (or count only the free-looking slots you care about; the point is the matrices contain more numbers than independent parameters). Degrees of freedom are fewer because of structure and scale: $K$ is constrained (zeros / ones, and only five intrinsics are free), $R$ is a rotation (3 free parameters, not 9), and homogeneous $M=K[R\mid\mathbf{t}]$ is defined only up to scale ($12-1=11$). So ``how many numbers in the matrices'' $\neq$ ``how many degrees of freedom.''
+
+\item First: $u=50\cdot 2/5=20$, $v=50\cdot(-1)/5=-10$.
+After the described $90^\circ$ about $Z$: camera coordinates $(x,y,z)=(-Y,X,Z)=(1,2,5)$. Then $u=50\cdot 1/5=10$, $v=50\cdot 2/5=20$.
+
+\item $e^{s}=(1,e^2,1)$, $Z=2+e^2$, $p=(1/Z,\,e^2/Z,\,1/Z)$, loss $=-\log(e^2/Z)=\log Z-2$. Numerically $Z\approx 9.389$, $p_y\approx 0.787$, loss $\approx 0.239$. With score $20$, $p_y\approx 1$, loss $\approx 0$: confident correct answers are barely penalized.
+
+\item $p=2$, $L=\tfrac12\cdot 4=2$, $\nabla_w L=(p-t)x=\begin{bmatrix}4\\0\end{bmatrix}$. Update $w\leftarrow\begin{bmatrix}1\\-1\end{bmatrix}-0.1\begin{bmatrix}4\\0\end{bmatrix}=\begin{bmatrix}0.6\\-1\end{bmatrix}$.
+
+\item Out spatial: $\lfloor(224+2\cdot3-7)/2\rfloor+1=112$, shape $(N,64,112,112)$. Params: $64\cdot(3\cdot7\cdot7)+64=9472+64=9536$. RF of one $7\times 7$ stride-$2$ stem is only $7$ pixels (tiny vs $224$); depth must grow RF.
+
+\item Start $\mathrm{RF}=1,\mathrm{jump}=1$. After $3\times 3$ s1: $\mathrm{RF}=1+2\cdot1=3$, $\mathrm{jump}=1$. After $3\times 3$ s2: $\mathrm{RF}=3+2\cdot1=5$, $\mathrm{jump}=2$.
+
+\item (a) False: \texttt{Conv2d} is correlation. (b) False: in eval, BN uses stored running stats. (c) False: \texttt{CrossEntropyLoss} expects raw logits. (d) False: pool reduces spatial size; channels unchanged unless you design otherwise.
+
+\item Residual $=x$. DWConv $7\times 7$ groups $=C$. Permute to NHWC $\to$ LayerNorm over $C$ $\to$ permute NCHW $\to$ pw expand $\to$ GELU $\to$ pw project $\to$ add residual. LN on NCHW without permute would normalize across the wrong axis (mix spatial/channel meanings) unless you use a channels-first LN carefully; PA5's LN expects the last dim $=$ channels.
+
+\item (i) ResNet mixes spatially in the narrow mid conv; ConvNeXt mixes with DW while wide, then expands with $1\times 1$ (inverted). (ii) GELU vs ReLU. (iii) LN vs BN. Recipe modernization (AdamW, long schedules, Mixup, \ldots) makes CNN--ViT comparisons fair.
+
+\item Patches: $(128/16)^2=64$ tokens. $+1$ CLS $\Rightarrow$ length $65$ positions. Without positions, the encoder is permutation-equivariant and cannot know patch layout.
+
+\item CNNs bake in locality and translation equivariance via shared local filters. ViTs can learn those but need data/pretraining to do so. Conclusion of the paper: with enough data, Transformers compete; at small data, CNNs often win.
+
+\item Train: \texttt{Resize(144)}, \texttt{RandomCrop(128)}, \texttt{RandomHorizontalFlip}, \texttt{ColorJitter}, \texttt{ToTensor}, ImageNet \texttt{Normalize}. Eval: \texttt{Resize(128)}, \texttt{CenterCrop(128)}, \texttt{ToTensor}, same \texttt{Normalize} (no flip/jitter). ImageNet stats match pretrained stem expectations.
+
+\item Small lr fine-tune: adapt all weights gently without destroying pretrained features. Larger lr frozen head: only a new linear layer is random; features are fixed, so a bigger step on the head is appropriate. Compares full FT vs linear probe.
+
+\item Dot products of $d$-dim vectors scale like $d$ in variance $\Rightarrow$ logits blow up $\Rightarrow$ softmax saturates to one-hot and gradients vanish. $/ \sqrt{d}$ stabilizes logit scale.
+
+\item Per-head dim usually $d_{\mathrm{model}}/h$. Heads let the model attend with several patterns in parallel; one head is a single similarity geometry.
+
+\item (i) Enc: $Q,K,V$ from encoder states. (ii) Dec self: $Q,K,V$ from decoder states, causal mask. (iii) Cross: $Q$ from decoder, $K,V$ from encoder memory.
+
+\item LM: ids $\to$ embed+pos $\to$ $L\times$(causal MHSA+MLP) $\to$ LN $\to$ vocab logits $\to$ softmax. Causal mask inside self-attn. ViT: patch embed (+CLS+pos), usually \emph{no} causal mask, class head on CLS/pool instead of vocab LM head.
+
+\item Per-head $Q$: $(N,d_h)$ with $d_h=8$. $QK^\top$: $(N,N)$. Weights $(N,N)$. Concat heads: $(N,d_{\mathrm{model}})=(N,64)$ before $W_O$.
+
+\item Scores $QK^\top/\sqrt{1}=\begin{bmatrix}2&2\\0&0\end{bmatrix}$. Row0 softmax: uniform $[1/2,1/2]$ over equal scores. Row1: uniform $[1/2,1/2]$. Output both rows $6$. Token~1 does not prefer a value: identical keys give equal weights.
+
+\item Encoder deep layers are low-resolution and more semantic; highs are lost. Skips re-inject early spatial detail for sharp masks. Bilinear: parameter-free, can blur. Transposed conv: learned upsampling, can checkerboard.
+
+\item Seg: dense class map; CE / Dice; need pixel road layout. Det: boxes; localization+conf losses; count cars without labeling every pixel. Reverse: medical tumor boundary needs seg; traffic cam ``is there a person in ROI?'' may only need a box.
+
+\item Dilation $12$: effective span $1+(3-1)\cdot 12=25$ pixels. Parallel branches gather multi-scale context; $1\times 1$ fuses the concatenated features back to \texttt{out\_ch}.
+
+\item $\mathrm{IoU}_c=|\mathrm{pred}_c\cap\mathrm{gt}_c|/|\mathrm{pred}_c\cup\mathrm{gt}_c|$. Pixel acc dominated by large classes (road/sky); rare classes can be wrong with little acc drop, but they hurt mean IoU.
+
+\item Cell $=16$. $c_x=(3.2)\cdot16=51.2$, $c_y=(1.8)\cdot16=28.8$, $w=32$, $h=12.8$. Corners: $x_0=c_x-w/2=35.2$, $x_1=67.2$, $y_0=22.4$, $y_1=35.2$.
+
+\item U-Net-like encoder--decoder with skips. SimpleGate: split channels into two groups, multiply elementwise (multiplicative gating is nonlinear without a pointwise ReLU/GELU). Claim: strong restoration without huge complexity; simpler baselines can match heavy SOTA.
+
+\item $\sqrt{\bar\alpha_t}$ scales remaining clean signal; $\sqrt{1-\bar\alpha_t}$ scales injected noise. $\bar\alpha_t$ decreases with $t$ $\Rightarrow$ SNR falls; $x_t$ approaches pure noise.
+
+\item $\mathbb{E}_{t,\epsilon,x_0}\|\epsilon-\epsilon_\theta(x_t,t)\|^2$ with $x_t=\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon$. At large $t$, $x_0$ is nearly invisible, so regressing $x_0$ is poorly conditioned; regressing the known injected $\epsilon$ is stable.
+
+\item Start from $x_T\sim\mathcal{N}(0,I)$. Each step uses $\epsilon_\theta$ to estimate how to denoise toward $x_{t-1}$; $\beta_t$ sets the schedule noise level. Typically you shrink by a mean depending on $\epsilon_\theta$, then add fresh Gaussian noise if $t>0$.
+
+\item DeepLab: per-pixel class labels (CE). YOLO: conf+box targets on grid (MSE-style). UNet: the noise $\epsilon$ used in \texttt{q\_sample} (MSE).
+
+\item Form scores $QK^\top/\sqrt{d}$, softmax each row, multiply by $V$:
+\begin{lstlisting}
+def attention(Q, K, V):
+    N, d = Q.shape
+    scores = (Q @ K.T) / (d ** 0.5)
+    scores = scores - scores.max(axis=1, keepdims=True)
+    w = np.exp(scores)
+    w = w / w.sum(axis=1, keepdims=True)
+    return w @ V
+\end{lstlisting}
+
+\item
+\begin{lstlisting}
+class ConvNeXtBlock(nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.dwconv = nn.Conv2d(dim, dim, 7, padding=3, groups=dim)
+        self.norm = nn.LayerNorm(dim)
+        self.pw1 = nn.Conv2d(dim, 4*dim, 1)
+        self.act = nn.GELU()
+        self.pw2 = nn.Conv2d(4*dim, dim, 1)
+    def forward(self, x):
+        r = x
+        x = self.dwconv(x)
+        x = self.norm(x.permute(0,2,3,1)).permute(0,3,1,2)
+        x = self.pw2(self.act(self.pw1(x)))
+        return r + x
+\end{lstlisting}
+
+\item
+\begin{lstlisting}
+def forward(self, x):
+    x = self.patch(x)               # (N, D, H/16, W/16)
+    x = x.flatten(2).transpose(1,2) # (N, P, D)
+    cls = self.cls_token.expand(x.size(0), -1, -1)
+    x = torch.cat([cls, x], dim=1) + self.pos_embed
+    x = self.encoder(x)
+    return self.head(self.norm(x[:,0]))
+\end{lstlisting}
+
+\item
+\begin{lstlisting}
+def make_train_transforms():
+    return transforms.Compose([
+        transforms.Resize(144),
+        transforms.RandomCrop(128),
+        transforms.RandomHorizontalFlip(),
+        transforms.ColorJitter(0.2, 0.2, 0.2),
+        transforms.ToTensor(),
+        transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+    ])
+
+def make_eval_transforms():
+    return transforms.Compose([
+        transforms.Resize(128),
+        transforms.CenterCrop(128),
+        transforms.ToTensor(),
+        transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+    ])
+\end{lstlisting}
+
+\item Four branches each produce \texttt{out\_ch} channels, so the projector sees $4\cdot\texttt{out\_ch}$ channels.
+\begin{lstlisting}
+def forward(self, x):
+    feats = [b(x) for b in self.branches]
+    return self.proj(torch.cat(feats, dim=1))
+\end{lstlisting}
+
+\item
+\begin{lstlisting}
+def yolo_loss(pred, target):
+    conf = F.mse_loss(pred[:,0:1].sigmoid(), target[:,0:1])
+    obj = target[:,0:1]
+    box = (((pred[:,1:5]-target[:,1:5])**2)*obj).sum()/obj.sum().clamp_min(1)
+    return conf + box
+\end{lstlisting}
+
+\item Cell size $=\texttt{img\_size}/G$. For cells with $\sigma(\mathrm{conf})\ge$ thresh:
+$c_x=(g_x+t_x)\cdot\mathrm{cell}$, $c_y=(g_y+t_y)\cdot\mathrm{cell}$,
+$w=t_w\cdot\texttt{img\_size}$, $h=t_h\cdot\texttt{img\_size}$,
+then $x_0=c_x-w/2$, $y_0=c_y-h/2$, $x_1=c_x+w/2$, $y_1=c_y+h/2$. Stack rows into $(K,5)$.
+
+\item
+\begin{lstlisting}
+def q_sample(x0, t, noise=None):
+    if noise is None:
+        noise = torch.randn_like(x0)
+    ab = alpha_bars.to(x0.device)[t].view(-1,1,1,1)
+    return ab.sqrt()*x0 + (1-ab).sqrt()*noise, noise
+\end{lstlisting}
+
+\item Centers at the values $0$, $5$, $5$ (kernel on triples $(0,0,5)$, $(0,5,5)$, $(5,5,5)$):
+correlation gives $1\cdot0+0\cdot0+(-1)\cdot5=-5$, then $1\cdot0+0\cdot5+(-1)\cdot5=-5$, then $1\cdot5+0\cdot5+(-1)\cdot5=0$.
+Largest magnitude is on the step from $0$ to $5$ (the intensity jump). Flat regions cancel.
+
+\item Output
+\[
+\begin{bmatrix}4&5\\7&9\end{bmatrix}
+\]
+(each entry is the max of its $2\times 2$ block).
+
+\item $\partial y/\partial x=0$ when $x<0$ (and usually $1$ when $x>0$). Those units contribute no gradient to earlier layers on that example (``dead'' path for that sample), which can slow or block learning if many ReLUs stay off.
+
+\item Advantage: fewer trainable parameters, less risk of destroying pretrained features, often cheaper. Limitation: cannot adapt early visual features to the new dataset, so accuracy may lag full fine-tuning under domain shift.
+
+\item Per-head $d_h=16$, so each head's $V$ is $(N,16)$. Concatenation gives $(N,64)$, which $W_O$ maps back to $(N,64)$ (or whatever output width you choose).
+
+\item ASPP should see a compact multi-scale code at low resolution (cheap, large effective field). The $1\times 1$ predicts class scores in that feature space; bilinear upsample then produces a full-resolution label map. Upsampling before ASPP would make dilated convs much more expensive and is not the DeepLabLite design you implemented.
+
+\item Object cells have a meaningful box target; empty cells do not, so box MSE on them would push random coordinates. Confidence must still be trained everywhere so background cells learn $\mathrm{conf}\approx 0$ and object cells $\mathrm{conf}\approx 1$.
+
+\item Small $t$: $x_t$ still looks mostly like $x_0$ (light noise). Large $t$: $x_t$ is nearly pure Gaussian noise. The same network handles every noise level, so it needs $t$ to know how strong the noise is and how hard to denoise.
+
+\item Attention lets each token rebuild its representation by looking at others: it compares what the token is seeking (query) to what others offer (keys), then mixes their contents (values) with soft weights. Related tokens contribute more; unrelated ones less. It is data-dependent routing across the sequence, unlike a fixed local convolution neighborhood.
+
+\item Not mainly by a multimodal large language model (LLM) emitting pixels in a chat reply. In this course, a Denoising Diffusion Probabilistic Model (DDPM) starts from noise and iteratively denoises. A multimodal LLM may describe an image and call a diffusion-like (or other generative) process to produce the pixels; the actual synthesis loop you trained is still diffusion, not next-token text decoding alone.
+
+\item Box / blur: denoising, anti-alias prefilter, gentle smoothing when you want to keep structure but kill noise. Laplacian-style: highlight edges or local change when the goal is detection / sharpening cues, not smoothing.
+
+\item Prefer freeze-head or small-lr fine-tuning, not a large lr on the whole net. High lr on pretrained weights often destroys useful features; with little data, adapting only the head (or gently fine-tuning) is safer.
+
+\item Language modeling predicts the next token and must not peek at future tokens, so causal masking is required. Classification Vision Transformers (ViTs) see the whole image at once and typically use bidirectional self-attention (no causal mask).
+
+\item ASPP gathers large-FOV context with dilated branches in parallel at a cheap resolution, then fuses them. Stacking many full-resolution $3\times 3$s is more expensive and grows receptive field only gradually; ASPP is explicitly multi-scale.
+
+\item High pixel accuracy with low mIoU usually means large classes (road/sky) dominate accuracy while small/rare classes are poor. Trust mIoU more when those rare classes matter.
+
+\item (i) Denoising Diffusion Probabilistic Model (DDPM) / generative denoising from noise. (ii) Semantic segmentation (dense labels). (iii) You Only Look Once (YOLO)-style detection (boxes), not a full pixel map and not a generator.
+
+\end{enumerate}
+
+\end{document}
