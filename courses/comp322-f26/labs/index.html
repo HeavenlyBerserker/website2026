@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COMP 322: Fall 2026 (Labs)</title>
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../css/style.css">
+  <link rel="stylesheet" href="../../../css/course.css">
+</head>
+<body>
+  <header class="course-header">
+    <h1><a href="../index.html">COMP 322: Computer Vision and Image Processing</a></h1>
+    <span class="course-term">Fall 2026 · Rhodes College</span>
+    <p class="course-crumb">
+      <a href="../../../teaching.html">← Teaching</a>
+      ·
+      <a href="../../../index.html">Hong Xu</a>
+    </p>
+  </header>
+  <nav>
+    <div class="nav-container">
+      <a href="../index.html" class="nav-link">home</a>
+      <a href="../projects/index.html" class="nav-link">projects</a>
+      <a href="index.html" class="nav-link" aria-current="page">labs</a>
+    </div>
+  </nav>
+  <main class="page">
+    <h2>Labs</h2>
+    <p>Labs combine guided examples, implementation exercises, and experiments with images.</p>
+    <ol class="project-list">
+      <li id="lab1">
+        <strong>Lab 1: Python Tutorial with Google Colab</strong>
+        <p>Review Python data types, containers, functions, and classes. Practice notebook workflows, NumPy arrays and broadcasting, and plotting with Matplotlib.</p>
+      </li>
+      <li id="lab2">
+        <strong>Lab 2: Learning NumPy and Working with Images</strong>
+        <p>Explore array indexing, shapes, arithmetic, and useful NumPy operations. Load images, work with color channels and data types, and implement image transformations.</p>
+      </li>
+      <li id="lab3">
+        <strong>Lab 3: Downsampling, Aliasing, and Anti-Aliasing</strong>
+        <p>Compare NumPy decimation, Gaussian prefiltering, and area-based resizing. Investigate how fine detail and repeated patterns produce aliasing when an image is reduced in size.</p>
+      </li>
+      <li id="lab4">
+        <strong>Lab 4: Pixel Manipulation and Canny Edges</strong>
+        <p>Use histograms, threshold masks, and histogram equalization to explore contrast and segmentation. Experiment with Canny edge-detector parameters and explain their effects.</p>
+      </li>
+      <li id="lab5">
+        <strong>Lab 5: PyTorch Fundamentals</strong>
+        <p>Practice tensor creation, shapes, data types, indexing, broadcasting, and NumPy interoperability. Work through autograd examples and verify derivatives with exercise checks.</p>
+      </li>
+    </ol>
+    <h2 id="readings">Reading labs and in-class quizzes</h2>
+    <p>
+      Six paper readings counted toward the lab grade and included short written
+      quizzes in class. Readings 1–3, 5, and 6 were worth 5 points each (half a
+      regular lab); Reading 4 was worth 10 points (a full lab). Discussion
+      participation could earn additional quiz points up to the reading's maximum.
+    </p>
+    <ol class="project-list">
+      <li id="reading1">
+        <strong>Reading 1: ConvNeXt — Abstract and Introduction</strong>
+        <p>Read the abstract and Section 1 of <a href="https://arxiv.org/abs/2201.03545">A ConvNet for the 2020s</a>.</p>
+        <p>Focus on the history of ConvNets in vision, the strengths and limitations of vision Transformers, and the ConvNet-like ideas in hierarchical Transformers such as Swin. Explain why the authors revisit pure ConvNets and the motivation behind ConvNeXt. In-class quiz: 5 points.</p>
+      </li>
+      <li id="reading2">
+        <strong>Reading 2: ConvNeXt — Modernizing a ConvNet</strong>
+        <p>Read Section 2, “Modernizing a ConvNet: a Roadmap,” of <a href="https://arxiv.org/abs/2201.03545">A ConvNet for the 2020s</a>.</p>
+        <p>Trace the updated training recipe, stage compute ratio and stem, depthwise convolutions and width, bottleneck design, and kernel size. Examine activation functions, normalization, and downsampling, and compare the blocks in Figures 3 and 4. In-class quiz: 5 points.</p>
+      </li>
+      <li id="reading3">
+        <strong>Reading 3: ConvNeXt — Empirical Evaluation and Conclusion</strong>
+        <p>Read Sections 3–5 of <a href="https://arxiv.org/abs/2201.03545">A ConvNet for the 2020s</a>.</p>
+        <p>Compare model sizes, ImageNet results, ImageNet-22K pretraining, scaling, and the isotropic architecture. Examine detection and instance segmentation on COCO and semantic segmentation on ADE20K, then consider what the results say about general-purpose backbones and architectural design. In-class quiz: 5 points.</p>
+      </li>
+      <li id="reading4">
+        <strong>Reading 4: NAFNet — Simple Baselines for Image Restoration</strong>
+        <p>Read Sections 1–6 of <a href="https://arxiv.org/abs/2204.04676">Simple Baselines for Image Restoration</a>; Section 5 may be skimmed.</p>
+        <p>Study the motivation for simpler restoration models, the U-Net structure and skip connections, and the progression from a plain convolutional block to NAFNet. Explain SimpleGate's nonlinear multiplication, Simplified Channel Attention, and “nonlinear activation-free.” Relate the evaluation tasks and datasets to quality, computational cost, and complexity. In-class quiz: 10 points.</p>
+      </li>
+      <li id="reading5">
+        <strong>Reading 5: Vision Transformer</strong>
+        <p>Read the abstract and Sections 1, 3, 4.1–4.4, and 5 of <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16×16 Words: Transformers for Image Recognition at Scale</a>. Related work and later analyses in Section 4 may be skimmed.</p>
+        <p>Understand patch embeddings, positional embeddings, the class token, and the Transformer encoder. Compare ViT with ConvNets and examine how pretraining data size, inductive bias, and compute affect performance. In-class quiz: 5 points.</p>
+      </li>
+      <li id="reading6">
+        <strong>Reading 6: Denoising Diffusion Probabilistic Models</strong>
+        <p>Read the abstract and Sections 1–3 of <a href="https://arxiv.org/abs/2006.11239">Denoising Diffusion Probabilistic Models</a>, skim the experiments in Section 4, and read the conclusion.</p>
+        <p>Focus on how forward noising, learned reverse denoising, noise prediction, training, and sampling fit together. Consider image quality and computational tradeoffs and connect the ideas to the diffusion programming assignment. This is unconditional generation, without text prompts; understanding every mathematical derivation is not required. In-class quiz: 5 points.</p>
+      </li>
+    </ol>
+    <h2>Wizard exercises and additional practice</h2>
+    <p>We covered the essential parts of these materials in class. The remaining exercises were left as optional practice for students who wanted to explore further.</p>
+    <ul>
+      <li><strong>NumPy Wizard</strong> — slicing, integer and Boolean indexing, vectorized conditionals, broadcasting, normalization, and pairwise distances.</li>
+      <li><strong>PyTorch Wizard</strong> — storage sharing, differences from NumPy, channel normalization, shape/dtype/device errors, and autograd debugging.</li>
+      <li><strong>Guided PyTorch Fundamentals</strong> — a broader walkthrough connecting tensors and autograd to model training, evaluation, and saving and loading parameters.</li>
+    </ul>
+  </main>
+  <footer>
+    <div class="footer-links">
+      <a href="../../../teaching.html">teaching</a>
+      <a href="../../../contact.html">contact</a>
+    </div>
+    <p id="last-updated"></p>
+  </footer>
+  <script src="../../../js/last-updated.js"></script>
+</body>
+</html>
