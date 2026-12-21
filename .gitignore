@@ -1,5 +1,6 @@
 # Local planning directories are never included in Git commits.
 hidden*/
+/instructor-course-material/
 
 # COMP 322 assignments stay off the public site, except the PyTorch Wizard.
 courses/comp322-f26/assignments/*

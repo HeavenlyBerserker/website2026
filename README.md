@@ -44,10 +44,10 @@ syllabus PDFs, and calendar rows inside each course folder as the semester
 develops.
 
 Directories whose names start with `hidden` are ignored by Git at any depth.
-Private materials live in `hidden/`, a separate checkout of the private
+Private materials live in `instructor-course-material/`, a separate checkout of the private
 `course-materials` repository. Its layout mirrors this site: course planning
-is under `hidden/courses/<course>/`. Private COMP 322 materials are organized
-under `hidden/courses/comp322-f26/projects/`, `labs/`, and `references/`.
+is under `instructor-course-material/courses/<course>/`. Private COMP 322 materials are organized
+under `instructor-course-material/courses/comp322-f26/projects/`, `labs/`, and `references/`.
 Exam PDFs, answer keys, and LaTeX sources are under each course's private
 `exams/` folder. Commit and push that repository independently.
 The public repository ignores the entire directory, so it is not included in
